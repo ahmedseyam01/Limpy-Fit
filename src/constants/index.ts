@@ -1,4 +1,4 @@
-import type { Goal } from '../types/nutrition';
+import type { ActivityLevel, Goal } from '../types/nutrition';
 
 export const STORAGE_KEYS = {
   session: 'limby_session',
@@ -44,7 +44,25 @@ export const GOAL_LABELS_AR: Record<Goal, string> = {
   maintenance: 'تثبيت وزن وصحة عامة 🛡️'
 };
 
-export { DEFAULT_TRAINEE_PASSWORD } from '../../shared/sync';
-export const CREDENTIALS_EMAIL_DOMAIN = 'limbyfit.com';
+/** Fallback for trainee records saved with a missing or unknown goal. */
+export const goalLabel = (goal: Goal) => GOAL_LABELS_AR[goal] ?? GOAL_LABELS_AR.fat_loss;
+
+export const GOAL_OPTIONS: { value: Goal; label: string }[] = [
+  { value: 'fat_loss', label: 'تنشيف وحرق دهون (-20% سعرات)' },
+  { value: 'extreme_cut', label: 'تنشيف قاسي سريع (-30% سعرات)' },
+  { value: 'muscle_gain', label: 'تضخيم وبناء عضلات (+15% سعرات)' },
+  { value: 'recomp', label: 'إعادة تشكيل الجسم Recomp (-5%)' },
+  { value: 'maintenance', label: 'تثبيت وزن وصحة عامة (0%)' }
+];
+
+export const ACTIVITY_OPTIONS: { value: ActivityLevel; label: string }[] = [
+  { value: 'sedentary', label: 'مكتب لا يتمرن (Sedentary 1.2)' },
+  { value: 'light', label: 'نشاط خفيف 1-3 أيام (Light 1.375)' },
+  { value: 'moderate', label: 'نشاط متوسط 3-5 أيام (Moderate 1.55)' },
+  { value: 'heavy', label: 'تمرين شديد 6-7 أيام (Heavy 1.725)' },
+  { value: 'athlete', label: 'رياضي محترف / تمرينين يومياً (Athlete 1.9)' }
+];
+
+export { CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD } from '../../shared/sync';
 
 export type AdminView = 'list' | 'plan' | 'pdf' | 'settings';

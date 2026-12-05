@@ -2,7 +2,7 @@ import React, { memo, useState } from 'react';
 import { ChevronDown, Copy, Dumbbell, FileText, Key, MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import type { Trainee } from '../../types/nutrition';
 import { useToast } from '../../components/ui/Toast';
-import { GOAL_LABELS_AR, type AdminView } from '../../constants';
+import { goalLabel, type AdminView } from '../../constants';
 import {
   buildWhatsAppCredentialsUrl,
   copyToClipboard,
@@ -110,7 +110,7 @@ export const TraineeCard = memo(function TraineeCard({ trainee: t, onOpen, onReq
       <div className="bg-[#0D0D0D] border border-[#262626] p-2.5 rounded-2xl text-xs text-gray-300 font-medium space-y-1">
         <div className="flex items-start gap-1.5">
           <span className="text-[#9CFF00] font-bold shrink-0">🎯 الهدف:</span>
-          <span className="font-extrabold text-white">{GOAL_LABELS_AR[t.goal] ?? GOAL_LABELS_AR.fat_loss}</span>
+          <span className="font-extrabold text-white">{goalLabel(t.goal)}</span>
         </div>
         {t.notes && <p className="text-[11px] text-gray-400 leading-relaxed">📝 {t.notes}</p>}
       </div>

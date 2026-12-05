@@ -1,6 +1,6 @@
 import type { DaySchedule, DietPlan, FoodPortion, Meal, Trainee } from '../types/nutrition';
 import { WEEK_DAYS } from '../constants';
-import { todayIso } from './trainee';
+import { todayIso } from './date';
 
 type MealTemplate = Pick<Meal, 'type' | 'titleAr' | 'titleEn'>;
 
@@ -65,7 +65,8 @@ export function createDefaultWeek(): DaySchedule[] {
 
 export function createDefaultPlan(traineeId: string, traineeName = ''): DietPlan {
   const days = createDefaultWeek();
-  const macros = { calories: 2000, proteinGrams: 150, carbsGrams: 200, fatsGrams: 55, proteinRatio: 2 };
+  // 150g×4 + 224g×4 + 56g×9 = 2000 kcal
+  const macros = { calories: 2000, proteinGrams: 150, carbsGrams: 224, fatsGrams: 56, proteinRatio: 2 };
   return {
     id: `plan-${traineeId}`,
     traineeId,

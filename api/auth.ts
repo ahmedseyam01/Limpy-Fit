@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'http';
-import { DEFAULT_TRAINEE_PASSWORD, findTraineeByCredential } from '../shared/sync.js';
+import { findTraineeByCredential, getTraineeLoginPassword } from '../shared/sync.js';
 import { checkCoachPassword, isCoachEmail, safeEqual, signToken } from './_lib/auth.js';
 import { readJsonBody, sendError, sendJson, type ApiRequest } from './_lib/http.js';
 import { readStore } from './_lib/store.js';
@@ -28,7 +28,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
 
     const { trainees } = await readStore();
     const trainee = findTraineeByCredential(trainees, credential);
-    if (!trainee || !safeEqual(password, trainee.password || DEFAULT_TRAINEE_PASSWORD)) return fail(res);
+    if (!trainee || !safeEqual(password, getTraineeLoginPassword(trainee))) return fail(res);
 
     return sendJson(res, 200, {
       token: signToken({ role: 'trainee', traineeId: trainee.id }),

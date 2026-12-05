@@ -1,13 +1,8 @@
 import type { Trainee } from '../types/nutrition';
-import { CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD } from '../constants';
+import { getTraineeLoginEmail, getTraineeLoginPassword } from '../../shared/sync';
 
-export function getTraineeEmail(t: Trainee): string {
-  return t.email || `${t.name.trim().toLowerCase().replace(/\s+/g, '')}@${CREDENTIALS_EMAIL_DOMAIN}`;
-}
-
-export function getTraineePassword(t: Trainee): string {
-  return t.password || DEFAULT_TRAINEE_PASSWORD;
-}
+export const getTraineeEmail = getTraineeLoginEmail;
+export const getTraineePassword = getTraineeLoginPassword;
 
 export const normalizePhone = (phone: string) => phone.replace(/[^0-9]/g, '');
 
@@ -37,5 +32,3 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
-
-export const todayIso = () => new Date().toISOString().split('T')[0];

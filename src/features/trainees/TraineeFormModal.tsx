@@ -1,13 +1,49 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { X, UserPlus, Sparkles, Copy, Check } from 'lucide-react';
 import type { Trainee, Goal, ActivityLevel, Gender } from '../../types/nutrition';
 import { computeTraineeNutritionStats } from '../../utils/calculator';
-import { DEFAULT_TRAINEE_PASSWORD } from '../../constants';
-import { normalizePhone, todayIso } from '../../utils/trainee';
+import { ACTIVITY_OPTIONS, CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD, GOAL_OPTIONS } from '../../constants';
+import { copyToClipboard, normalizePhone } from '../../utils/trainee';
+import { todayIso } from '../../utils/date';
 
 // Not editable in the form yet; kept on the record for future use.
 const DEFAULT_TARGET_WEIGHT = 72;
 const DEFAULT_WORKOUT_DAYS = 5;
-import { X, UserPlus, Sparkles, Copy, Check } from 'lucide-react';
+
+const DEFAULTS = { age: 25, height: 175, weight: 80, gender: 'male', goal: 'fat_loss', activityLevel: 'heavy' } as const;
+
+/** Phone digits without leading zeros, so "+20 100…" and "0100…" compare equal. */
+const phoneKey = (phone: string) => normalizePhone(phone).replace(/^0+/, '');
+
+const toNumberOrEmpty = (value: string): number | '' => (value === '' ? '' : Math.max(0, Number(value) || 0));
+
+const generatePassword = () => `fit${Math.floor(1000 + Math.random() * 9000)}`;
+
+/** Small "copy" button shown inside the credential inputs. */
+function CopyButton({ value, title }: { value: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const handleCopy = async () => {
+    if (!value || !(await copyToClipboard(value))) return;
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="absolute left-2.5 bg-[#222] hover:bg-[#333] text-[#9CFF00] px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+      title={title}
+    >
+      {copied ? <Check className="w-3 h-3 text-[#9CFF00]" /> : <Copy className="w-3 h-3" />}
+      <span>{copied ? 'تم!' : 'نسخ'}</span>
+    </button>
+  );
+}
 
 interface TraineeFormModalProps {
   isOpen: boolean;
@@ -23,31 +59,31 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
   const isEdit = !!trainee;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [age, setAge] = useState<number | string>(25);
-  const [gender, setGender] = useState<Gender>('male');
-  const [height, setHeight] = useState<number | string>(175);
-  const [weight, setWeight] = useState<number | string>(80);
-  const [goal, setGoal] = useState<Goal>('fat_loss');
-  const [activityLevel, setActivityLevel] = useState<ActivityLevel>('heavy');
+  const [age, setAge] = useState<number | ''>(DEFAULTS.age);
+  const [gender, setGender] = useState<Gender>(DEFAULTS.gender);
+  const [height, setHeight] = useState<number | ''>(DEFAULTS.height);
+  const [weight, setWeight] = useState<number | ''>(DEFAULTS.weight);
+  const [goal, setGoal] = useState<Goal>(DEFAULTS.goal);
+  const [activityLevel, setActivityLevel] = useState<ActivityLevel>(DEFAULTS.activityLevel);
   const [notes, setNotes] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [copiedField, setCopiedField] = useState<'email' | 'password' | null>(null);
   const [isManualEmail, setIsManualEmail] = useState(false);
   const [isManualPassword, setIsManualPassword] = useState(false);
+  const [formError, setFormError] = useState('');
 
   // Fill the form each time it opens: the trainee's data when editing, defaults when adding.
   useEffect(() => {
     if (!isOpen) return;
     setName(trainee?.name ?? '');
     setPhone(trainee?.phone ?? '');
-    setAge(trainee?.age ?? 25);
-    setGender(trainee?.gender ?? 'male');
-    setHeight(trainee?.height ?? 175);
-    setWeight(trainee?.weight ?? 80);
-    setGoal(trainee?.goal ?? 'fat_loss');
-    setActivityLevel(trainee?.activityLevel ?? 'heavy');
+    setAge(trainee?.age ?? DEFAULTS.age);
+    setGender(trainee?.gender ?? DEFAULTS.gender);
+    setHeight(trainee?.height ?? DEFAULTS.height);
+    setWeight(trainee?.weight ?? DEFAULTS.weight);
+    setGoal(trainee?.goal ?? DEFAULTS.goal);
+    setActivityLevel(trainee?.activityLevel ?? DEFAULTS.activityLevel);
     setNotes(trainee?.notes ?? '');
     setEmail(trainee?.email ?? '');
     setPassword(trainee?.password ?? '');
@@ -67,13 +103,12 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     };
   }, [isOpen]);
 
-  const [formError, setFormError] = useState('');
   const usedEmails = useMemo(
     () => new Set(otherTrainees.map(t => t.email?.trim().toLowerCase()).filter(Boolean)),
     [otherTrainees]
   );
   const usedPhones = useMemo(
-    () => new Set(otherTrainees.map(t => normalizePhone(t.phone || '').replace(/^0+/, '')).filter(p => p.length >= 8)),
+    () => new Set(otherTrainees.map(t => phoneKey(t.phone || '')).filter(p => p.length >= 8)),
     [otherTrainees]
   );
 
@@ -83,50 +118,35 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     const cleanLatin = rawName.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const base = cleanLatin.length >= 2 ? cleanLatin : 'user';
     for (let attempt = 0; attempt < 50; attempt++) {
-      const candidate = `${base}${Math.floor(100 + Math.random() * 900)}@limbyfit.com`;
+      const candidate = `${base}${Math.floor(100 + Math.random() * 900)}@${CREDENTIALS_EMAIL_DOMAIN}`;
       if (!usedEmails.has(candidate)) return candidate;
     }
-    return `${base}${Date.now().toString().slice(-6)}@limbyfit.com`;
-  };
-
-  // Helper function to generate clean Passcode (e.g. fit5338)
-  const generateUniquePassword = (): string => {
-    const fourDigits = Math.floor(1000 + Math.random() * 9000);
-    return `fit${fourDigits}`;
+    return `${base}${Date.now().toString().slice(-6)}@${CREDENTIALS_EMAIL_DOMAIN}`;
   };
 
   // Auto-generate credentials based on name
   const handleNameChange = (val: string) => {
     setName(val);
-    const trimmed = val.trim();
-    if (!trimmed) {
-      if (!isManualEmail) setEmail('');
-      if (!isManualPassword) setPassword('');
-    } else {
-      if (!isManualEmail) {
-        setEmail(generateUniqueEmail(val));
-      }
-      if (!isManualPassword && !password) {
-        setPassword(generateUniquePassword());
-      }
-    }
+    const hasName = !!val.trim();
+    if (!isManualEmail) setEmail(hasName ? generateUniqueEmail(val) : '');
+    if (!isManualPassword && (!hasName || !password)) setPassword(hasName ? generatePassword() : '');
   };
 
   const handleRegenerateCredentials = () => {
     setIsManualEmail(false);
     setIsManualPassword(false);
     setEmail(generateUniqueEmail(name));
-    setPassword(generateUniquePassword());
+    setPassword(generatePassword());
   };
 
   if (!isOpen) return null;
 
-  // Live Nutrition Preview
+  // Live nutrition preview (also the base of the saved record).
   const tempTrainee: Trainee = {
     id: 'temp',
-    name: name || 'متدرب جديد',
-    phone,
-    email: email || `${name.trim() || 'user'}@limbyfit.com`,
+    name: name.trim() || 'متدرب جديد',
+    phone: phone.trim(),
+    email: email.trim(),
     password: password || DEFAULT_TRAINEE_PASSWORD,
     age: Number(age),
     gender,
@@ -152,13 +172,13 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
       setFormError('البريد ده مستخدم لمتدرب تاني. غيّره أو دوس "إعادة توليد".');
       return;
     }
-    const phoneKey = normalizePhone(phone).replace(/^0+/, '');
-    if (phoneKey.length >= 8 && [...usedPhones].some(p => p.endsWith(phoneKey) || phoneKey.endsWith(p))) {
+    const myPhone = phoneKey(phone);
+    if (myPhone.length >= 8 && [...usedPhones].some(p => p.endsWith(myPhone) || myPhone.endsWith(p))) {
       setFormError('رقم الهاتف ده مسجل لمتدرب تاني.');
       return;
     }
     setFormError('');
-    const finalPassword = password || ('fit' + Math.floor(1000 + Math.random() * 9000));
+    const finalPassword = password || generatePassword();
 
     const record: Trainee = isEdit
       ? {
@@ -279,33 +299,10 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                       setEmail(e.target.value);
                       setIsManualEmail(true);
                     }}
-                    placeholder="user@limbyfit.com"
+                    placeholder={`user@${CREDENTIALS_EMAIL_DOMAIN}`}
                     className="w-full bg-[#141414] border border-[#262626] focus:border-[#9CFF00] text-[#9CFF00] rounded-xl py-2 pr-3 pl-10 text-xs outline-none font-mono"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (email) {
-                        navigator.clipboard.writeText(email);
-                        setCopiedField('email');
-                        setTimeout(() => setCopiedField(null), 2000);
-                      }
-                    }}
-                    className="absolute left-2.5 bg-[#222] hover:bg-[#333] text-[#9CFF00] px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                    title="نسخ البريد الإلكتروني"
-                  >
-                    {copiedField === 'email' ? (
-                      <>
-                        <Check className="w-3 h-3 text-[#9CFF00]" />
-                        <span>تم!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>نسخ</span>
-                      </>
-                    )}
-                  </button>
+                  <CopyButton value={email} title="نسخ البريد الإلكتروني" />
                 </div>
               </div>
 
@@ -323,30 +320,7 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                     placeholder={DEFAULT_TRAINEE_PASSWORD}
                     className="w-full bg-[#141414] border border-[#262626] focus:border-[#9CFF00] text-white rounded-xl py-2 pr-3 pl-10 text-xs outline-none font-mono font-bold"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (password) {
-                        navigator.clipboard.writeText(password);
-                        setCopiedField('password');
-                        setTimeout(() => setCopiedField(null), 2000);
-                      }
-                    }}
-                    className="absolute left-2.5 bg-[#222] hover:bg-[#333] text-[#9CFF00] px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                    title="نسخ كلمة المرور"
-                  >
-                    {copiedField === 'password' ? (
-                      <>
-                        <Check className="w-3 h-3 text-[#9CFF00]" />
-                        <span>تم!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>نسخ</span>
-                      </>
-                    )}
-                  </button>
+                  <CopyButton value={password} title="نسخ كلمة المرور" />
                 </div>
               </div>
             </div>
@@ -361,9 +335,9 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 required
                 min="12"
                 max="90"
-                value={age === 0 || age === '' ? '' : age}
+                value={age || ''}
                 onFocus={(e) => e.target.select()}
-                onChange={(e) => setAge(e.target.value === '' ? '' : Number(e.target.value))}
+                onChange={(e) => setAge(toNumberOrEmpty(e.target.value))}
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold"
               />
             </div>
@@ -388,9 +362,9 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 required
                 min="120"
                 max="230"
-                value={height === 0 || height === '' ? '' : height}
+                value={height || ''}
                 onFocus={(e) => e.target.select()}
-                onChange={(e) => setHeight(e.target.value === '' ? '' : Number(e.target.value))}
+                onChange={(e) => setHeight(toNumberOrEmpty(e.target.value))}
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold"
               />
             </div>
@@ -402,9 +376,9 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 required
                 min="30"
                 max="250"
-                value={weight === 0 || weight === '' ? '' : weight}
+                value={weight || ''}
                 onFocus={(e) => e.target.select()}
-                onChange={(e) => setWeight(e.target.value === '' ? '' : Number(e.target.value))}
+                onChange={(e) => setWeight(toNumberOrEmpty(e.target.value))}
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold text-[#9CFF00]"
               />
             </div>
@@ -420,11 +394,9 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 onChange={(e) => setGoal(e.target.value as Goal)}
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none font-bold"
               >
-                <option value="fat_loss">تنشيف وحرق دهون (-20% سعرات)</option>
-                <option value="extreme_cut">تنشيف قاسي سريع (-30% سعرات)</option>
-                <option value="muscle_gain">تضخيم وبناء عضلات (+15% سعرات)</option>
-                <option value="recomp">إعادة تشكيل الجسم Recomp (-5%)</option>
-                <option value="maintenance">تثبيت وزن وصحة العامة (0%)</option>
+                {GOAL_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
 
@@ -436,11 +408,9 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none font-bold"
               >
-                <option value="sedentary">مكتب لا يتمرن (Sedentary 1.2)</option>
-                <option value="light">نشاط خفيف (Light 1.375)</option>
-                <option value="moderate">نشاط متوسط 3-4 أيام (Moderate 1.55)</option>
-                <option value="heavy">تمرين شديد 5-6 أيام (Heavy 1.725)</option>
-                <option value="athlete">رياضي محترف يومياً (Athlete 1.9)</option>
+                {ACTIVITY_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
           </div>

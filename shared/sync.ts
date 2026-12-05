@@ -8,6 +8,14 @@
 import type { CoachProfile, DietPlan, Trainee } from '../src/types/nutrition.js';
 
 export const DEFAULT_TRAINEE_PASSWORD = 'limby2026';
+export const CREDENTIALS_EMAIL_DOMAIN = 'limbyfit.com';
+
+/** Login email; trainees created without one get an address derived from their name. */
+export function getTraineeLoginEmail(t: Pick<Trainee, 'email' | 'name'>): string {
+  return t.email?.trim() || `${t.name.trim().toLowerCase().replace(/\s+/g, '')}@${CREDENTIALS_EMAIL_DOMAIN}`;
+}
+
+export const getTraineeLoginPassword = (t: Pick<Trainee, 'password'>) => t.password || DEFAULT_TRAINEE_PASSWORD;
 
 export interface SyncData {
   trainees: Trainee[];
@@ -83,12 +91,16 @@ export function hasUnsyncedChanges(local: SyncData, remote: SyncData): boolean {
   );
 }
 
-/** Matches a trainee by exact email, or by full phone number (ignoring formatting and country-code prefix). */
+/** Phone digits without formatting or leading zeros ("+20 100…", "0020100…" and "0100…" share a suffix). */
+const phoneDigits = (phone: string) => phone.replace(/[^0-9]/g, '').replace(/^0+/, '');
+
+/** Matches a trainee by login email, or by phone number written with or without the country code. */
 export function findTraineeByCredential(trainees: Trainee[], credential: string): Trainee | undefined {
   const cred = credential.trim().toLowerCase();
-  const typedDigits = cred.replace(/[^0-9]/g, '').replace(/^0+/, '');
+  const typed = phoneDigits(cred);
   return trainees.find(t => {
-    if (t.email && t.email.toLowerCase() === cred) return true;
-    return typedDigits.length >= 8 && !!t.phone && t.phone.replace(/[^0-9]/g, '').endsWith(typedDigits);
+    if (getTraineeLoginEmail(t).toLowerCase() === cred) return true;
+    const stored = phoneDigits(t.phone || '');
+    return typed.length >= 8 && stored.length >= 8 && (stored.endsWith(typed) || typed.endsWith(stored));
   });
 }

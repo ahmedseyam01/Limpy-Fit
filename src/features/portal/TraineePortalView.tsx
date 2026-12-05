@@ -1,25 +1,21 @@
 import React, { useState } from 'react';
 import type { Trainee, DietPlan, CoachProfile, ProgressLog } from '../../types/nutrition';
-import { GOAL_LABELS_AR } from '../../constants';
+import { goalLabel } from '../../constants';
 import { createDefaultPlan, getWeekSchedule, todayWeekIndex, hasMacros, isFreeTextItem, mealMacros, sumMacros } from '../../utils/plan';
-import { todayIso } from '../../utils/trainee';
+import { todayIso } from '../../utils/date';
+import { sortLogsByDate } from '../../utils/progress';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import { 
-  Dumbbell, 
-  Droplet, 
-  Moon, 
-  CheckCircle2, 
-  Sparkles, 
-  Scale, 
-  Plus, 
-  Clock,
-  ArrowRightLeft,
-  Apple,
-  Info,
-  Trash2
-} from 'lucide-react';
+import { Dumbbell, Droplet, Moon, CheckCircle2, Sparkles, Scale, Plus, Clock, ArrowRightLeft, Apple, Info, Trash2 } from 'lucide-react';
+
+type PortalTab = 'plan' | 'progress' | 'notes';
+
+const PORTAL_TABS: { id: PortalTab; label: string; Icon: typeof Apple }[] = [
+  { id: 'plan', label: 'الجدول التغذوي', Icon: Apple },
+  { id: 'progress', label: 'متابعة الوزن', Icon: Scale },
+  { id: 'notes', label: 'التعليمات', Icon: Info }
+];
 
 interface TraineePortalViewProps {
   trainee: Trainee;
@@ -40,7 +36,7 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
 }) => {
   const today = todayWeekIndex();
   const [activeDayIndex, setActiveDayIndex] = useState<number>(today);
-  const [activeTab, setActiveTab] = useState<'plan' | 'progress' | 'notes'>('plan');
+  const [activeTab, setActiveTab] = useState<PortalTab>('plan');
   
   // New Progress Log Input
   const [newWeight, setNewWeight] = useState<number | ''>(trainee.weight);
@@ -58,9 +54,12 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
   const targetCal = dietPlan?.targetMacros.calories || 2000;
   const targetProt = dietPlan?.targetMacros.proteinGrams || 150;
 
+  /** Newest first, whatever order the server returned them in. */
+  const progressLogs = sortLogsByDate(trainee.progressLogs).reverse();
+
   /** Saves logs newest first; the trainee's current weight is the most recent entry. */
   const saveLogs = (logs: ProgressLog[]) => {
-    const sorted = [...logs].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    const sorted = sortLogsByDate(logs).reverse();
     onUpdateTraineeProgress({ ...trainee, weight: sorted[0]?.weight ?? trainee.weight, progressLogs: sorted });
   };
 
@@ -72,13 +71,13 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
 
   const handleAddProgressLog = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newWeight) return;
-    saveLogs([{ id: `p-${Date.now()}`, date: newDate || todayIso(), weight: Number(newWeight) }, ...(trainee.progressLogs || [])]);
+    if (!newWeight || newWeight <= 0) return;
+    saveLogs([{ id: `p-${Date.now()}`, date: newDate || todayIso(), weight: newWeight }, ...progressLogs]);
     setShowLogModal(false);
   };
 
   const handleDeleteLog = () => {
-    if (logToDelete) saveLogs((trainee.progressLogs || []).filter(l => l.id !== logToDelete.id));
+    if (logToDelete) saveLogs(progressLogs.filter(l => l.id !== logToDelete.id));
     setLogToDelete(null);
   };
 
@@ -111,7 +110,7 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
                 {dietPlan?.planName || `نظام ${trainee.name} الأسبوعي`}
               </h2>
               <p className="text-xs sm:text-sm text-gray-400 mt-1">
-                الوزن الحالي: <span className="text-[#9CFF00] font-bold">{trainee.weight} كجم</span> | الهدف: {GOAL_LABELS_AR[trainee.goal] ?? GOAL_LABELS_AR.fat_loss}
+                الوزن الحالي: <span className="text-[#9CFF00] font-bold">{trainee.weight} كجم</span> | الهدف: {goalLabel(trainee.goal)}
               </p>
             </div>
 
@@ -137,41 +136,21 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
 
         {/* View Switcher 3-Tab Grid Bar (100% Mobile Ready) */}
         <div className="grid grid-cols-3 gap-1 bg-[#141414] border border-[#262626] p-1.5 rounded-2xl text-center shadow-md">
-          <button
-            onClick={() => setActiveTab('plan')}
-            className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-              activeTab === 'plan'
-                ? 'bg-[#9CFF00] text-black shadow-[0_0_12px_rgba(156,255,0,0.3)]'
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <Apple className="w-3.5 h-3.5" />
-            <span className="truncate">الجدول التغذوي</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('progress')}
-            className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-              activeTab === 'progress'
-                ? 'bg-[#9CFF00] text-black shadow-[0_0_12px_rgba(156,255,0,0.3)]'
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <Scale className="w-3.5 h-3.5" />
-            <span className="truncate">متابعة الوزن ({trainee.progressLogs?.length || 0})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('notes')}
-            className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-              activeTab === 'notes'
-                ? 'bg-[#9CFF00] text-black shadow-[0_0_12px_rgba(156,255,0,0.3)]'
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <Info className="w-3.5 h-3.5" />
-            <span className="truncate">التعليمات</span>
-          </button>
+          {PORTAL_TABS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                activeTab === id ? 'bg-[#9CFF00] text-black shadow-[0_0_12px_rgba(156,255,0,0.3)]' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span className="truncate">
+                {label}
+                {id === 'progress' && ` (${progressLogs.length})`}
+              </span>
+            </button>
+          ))}
         </div>
 
         {/* TAB 1: 7-DAY DIET PLAN VIEW */}
@@ -421,19 +400,19 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
 
               {/* Progress Logs List */}
               <div className="space-y-2.5 pt-2">
-                {(!trainee.progressLogs || trainee.progressLogs.length === 0) ? (
+                {progressLogs.length === 0 ? (
                   <div className="text-center py-8 text-xs text-gray-500">
                     لا يوجد قياسات مسجلة بعد. اضغط "تسجيل وزن جديد" للبدء.
                   </div>
                 ) : (
-                  trainee.progressLogs.map((log, lIdx) => (
+                  progressLogs.map((log, lIdx) => (
                     <div 
                       key={log.id || lIdx}
                       className="bg-[#0A0A0A] border border-[#222222] p-3.5 rounded-2xl flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl bg-[#222] border border-[#333] font-mono text-[#9CFF00] font-bold text-xs flex items-center justify-center">
-                          #{trainee.progressLogs.length - lIdx}
+                          #{progressLogs.length - lIdx}
                         </div>
                         <div>
                           <span className="text-xs font-bold text-white block">قياس يوم {log.date}</span>
@@ -544,6 +523,8 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
                 <input
                   type="number"
                   step="0.1"
+                  min="20"
+                  max="300"
                   required
                   value={newWeight || ''}
                   onFocus={(e) => e.target.select()}

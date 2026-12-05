@@ -1,16 +1,9 @@
 import type React from 'react';
 import type { Trainee, DietPlan, CoachProfile } from '../../types/nutrition';
-import { GOAL_LABELS_AR } from '../../constants';
+import { goalLabel } from '../../constants';
 import { getWeekSchedule, hasMacros, isFreeTextItem, sumMacros } from '../../utils/plan';
 import { LimbyLogo } from '../../components/layout/LimbyLogo';
-import { 
-  Printer, 
-  ArrowRight, 
-  ShieldCheck, 
-  Flame, 
-  Sparkles, 
-  CheckCircle2 
-} from 'lucide-react';
+import { Printer, ArrowRight, ShieldCheck, Flame, Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface PdfExportViewProps {
   trainee: Trainee;
@@ -26,19 +19,14 @@ export const PdfExportView: React.FC<PdfExportViewProps> = ({
   onBack
 }) => {
 
-  const handlePrint = () => {
-    window.print();
-  };
 
 
 
   const daysList = getWeekSchedule(plan);
 
   // Summary shows the coach's targets for this plan.
-  const displayCalories = plan.targetMacros.calories;
-  const displayProtein = plan.targetMacros.proteinGrams;
-  const displayCarbs = plan.targetMacros.carbsGrams;
-  const displayFats = plan.targetMacros.fatsGrams;
+  const { calories: displayCalories, proteinGrams: displayProtein, carbsGrams: displayCarbs, fatsGrams: displayFats } =
+    plan.targetMacros;
 
   return (
     <div className="space-y-6 pb-24 select-none">
@@ -54,7 +42,7 @@ export const PdfExportView: React.FC<PdfExportViewProps> = ({
 
         <div className="flex flex-col items-stretch sm:items-end gap-1 w-full sm:w-auto">
           <button
-            onClick={handlePrint}
+            onClick={() => window.print()}
             className="bg-[#9CFF00] hover:bg-[#8BE600] text-black font-black px-5 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(156,255,0,0.35)] transition-all cursor-pointer w-full sm:w-auto"
           >
             <Printer className="w-4 h-4 stroke-[2.5]" />
@@ -103,7 +91,7 @@ export const PdfExportView: React.FC<PdfExportViewProps> = ({
 
             <div className="text-right">
               <span className="text-xs text-gray-500 font-bold block">الهدف (Goal)</span>
-              <span className="text-sm font-black text-[#9CFF00] block mt-1">{GOAL_LABELS_AR[trainee.goal] ?? GOAL_LABELS_AR.fat_loss}</span>
+              <span className="text-sm font-black text-[#9CFF00] block mt-1">{goalLabel(trainee.goal)}</span>
             </div>
 
             <div className="text-right border-t border-[#222222] pt-3">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import type { DaySchedule, DietPlan, Exercise, Meal, Trainee } from '../../types/nutrition';
-import { GOAL_LABELS_AR, WEEK_DAYS } from '../../constants';
+import { goalLabel, WEEK_DAYS } from '../../constants';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { PlanSettingsPanel } from './PlanSettingsPanel';
 import { ProgressPanel } from './ProgressPanel';
@@ -109,7 +109,7 @@ export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEdit
           </span>
           <h1 className="text-2xl font-black text-white mt-0.5">{trainee.name}</h1>
           <p className="text-xs text-gray-400 mt-1">
-            الوزن: {trainee.weight} كجم | الطول: {trainee.height} سم | الهدف: {GOAL_LABELS_AR[trainee.goal] ?? GOAL_LABELS_AR.fat_loss}
+            الوزن: {trainee.weight} كجم | الطول: {trainee.height} سم | الهدف: {goalLabel(trainee.goal)}
           </p>
         </div>
 
