@@ -5,7 +5,7 @@ import { ACTIVITY_MULTIPLIERS } from '../../utils/calculator';
 import { isFreeTextItem } from '../../utils/plan';
 import {
   bmiOf, bodyCompositionOf, dayNumbers, energyReport, fiberGrams, healthyWeightRange, hydrationOf, mealGapHours, mealNumbers,
-  mealTimes, recommendedSleep, recommendedWaterLiters, sessionNumbers, sleepOf, type MealNumbers
+  mealTimes, INTENSITY_MET, recommendedSleep, recommendedWaterLiters, sessionNumbers, sleepOf, type MealNumbers
 } from '../../utils/bodyMetrics';
 import { LimbyLogo } from '../../components/layout/LimbyLogo';
 import {
@@ -204,7 +204,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
   return (
     <Sheet fixed>
       <GrungeBg glow="none" />
-      <div className="absolute inset-x-0 top-0 h-[600px]">
+      <div className="absolute inset-x-0 top-0 h-[570px]">
         <img src={COACH_PHOTOS.welcome} alt="" className="w-full h-full object-cover object-[50%_32%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/70 via-transparent to-[#0A0A0A]" />
       </div>
@@ -214,7 +214,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
         <span className="text-[#9CFF00]">Nutrition · Training · Results</span>
       </div>
 
-      <div className="absolute inset-x-12 top-[420px] text-center">
+      <div className="absolute inset-x-12 top-[390px] text-center">
         <h1 className="text-[78px] leading-none text-white drop-shadow-[0_6px_20px_rgba(0,0,0,0.9)]" style={{ fontFamily: FONT_AR_DISPLAY }}>
           مرحباً بك
         </h1>
@@ -226,12 +226,13 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
         </div>
       </div>
 
-      <div className="absolute inset-x-12 top-[670px] grid grid-cols-2 gap-4">
+      <div className="absolute inset-x-12 top-[615px] bottom-[60px] flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <div className="rounded-2xl border border-white/10 bg-[#111]/90 p-5">
           <h3 dir="ltr" className="text-right text-[18px] italic uppercase text-[#9CFF00] mb-3" style={{ fontFamily: FONT_DISPLAY }}>
             My results journey
           </h3>
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {journey.map(j => (
               <li key={j.label} className="flex items-center gap-2.5 text-[13px]">
                 <j.icon className="w-4 h-4 text-[#9CFF00] shrink-0" />
@@ -264,7 +265,8 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
           </div>
         </div>
 
-        <div className="col-span-2 relative rounded-2xl border border-[#9CFF00]/30 bg-gradient-to-l from-[#9CFF00]/10 to-transparent px-5 py-4 pr-14">
+      </div>
+        <div className="relative rounded-2xl border border-[#9CFF00]/30 bg-gradient-to-l from-[#9CFF00]/10 to-transparent px-5 py-4 pr-14">
           <Quote className="absolute right-4 top-4 w-7 h-7 text-[#9CFF00]" />
           <p className="text-[13px] leading-relaxed text-gray-200 font-semibold">
             {plan.coachNotes || 'النظام ده معمول مخصوص ليك على حسب جسمك وهدفك. التزامك هو اللي هيفرق — وأنا معاك خطوة بخطوة.'}
@@ -273,21 +275,21 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
             — {coach.name}
           </span>
         </div>
+        {contacts.length > 0 && (
+          <div className="mt-auto flex items-center justify-center gap-6">
+            <span dir="ltr" className="text-[15px] italic uppercase text-white" style={{ fontFamily: FONT_DISPLAY }}>
+              Contact
+            </span>
+            {contacts.map((c, i) => (
+              <span key={i} dir="ltr" className="flex items-center gap-1.5 text-[12px] font-bold text-gray-300">
+                <c.icon className="w-4 h-4 text-[#9CFF00]" />
+                {c.value}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {contacts.length > 0 && (
-        <div className="absolute inset-x-12 bottom-16 flex items-center justify-center gap-6">
-          <span dir="ltr" className="text-[15px] italic uppercase text-white" style={{ fontFamily: FONT_DISPLAY }}>
-            Contact
-          </span>
-          {contacts.map((c, i) => (
-            <span key={i} dir="ltr" className="flex items-center gap-1.5 text-[12px] font-bold text-gray-300">
-              <c.icon className="w-4 h-4 text-[#9CFF00]" />
-              {c.value}
-            </span>
-          ))}
-        </div>
-      )}
       <PageFooter brand={coach.brandName} page={page} total={total} />
     </Sheet>
   );
@@ -374,7 +376,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
             </div>
             <div dir="ltr" className="text-left">
               <span className="text-[40px] leading-none" style={{ fontFamily: FONT_DISPLAY, color: band.color }}>
-                {bmi || '—'}
+                {bmi ? bmi.toFixed(1) : '—'}
               </span>
               <span className="block text-[12px] font-black text-right" style={{ color: band.color }}>{band.label}</span>
             </div>
@@ -395,9 +397,18 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
                 <div className="-translate-x-1/2 w-5 h-6 rounded-md bg-white border-2 border-black" />
               </div>
             )}
-            <div className="flex justify-between mt-1.5 text-[11px] font-mono text-gray-400">
-              {['15', '18.5', '25', '30', '40'].map(t => (
-                <span key={t}>{t}</span>
+            <div className="relative h-4 mt-1.5 text-[11px] font-mono text-gray-300">
+              {[15, 18.5, 25, 30, 40].map((t, i, all) => (
+                <span
+                  key={t}
+                  className="absolute top-0"
+                  style={{
+                    left: `${((t - 15) / 25) * 100}%`,
+                    transform: i === 0 ? 'none' : i === all.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)'
+                  }}
+                >
+                  {t}
+                </span>
               ))}
             </div>
           </div>
@@ -819,21 +830,37 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
           ))}
         </div>
 
-        <div className="pdf-avoid-break mt-4 relative rounded-2xl overflow-hidden border border-[#9CFF00]/30 h-[130px]">
-          <img
-            src={day.dayIndex % 2 ? COACH_PHOTOS.cover : COACH_PHOTOS.welcome}
-            alt=""
-            className={`absolute left-0 top-0 h-full w-[55%] object-cover ${day.dayIndex % 2 ? 'object-[45%_45%]' : 'object-[50%_30%]'}`}
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#0A0A0A] via-[#0A0A0A]/90 to-transparent" />
-          <div className="relative h-full flex flex-col justify-center px-7 text-right">
-            <span dir="ltr" className="text-[30px] italic uppercase leading-none text-white" style={{ fontFamily: FONT_DISPLAY }}>
-              {quote.en}
+        <div className="pdf-avoid-break mt-4 relative rounded-2xl overflow-hidden border border-[#9CFF00]/40 border-r-[6px] border-r-[#9CFF00] h-[168px] bg-[#111111]">
+          {/* Coach photo, cut with a slanted edge */}
+          <div className="absolute left-0 top-0 h-full w-[38%] overflow-hidden">
+            <img
+              src={day.dayIndex % 2 ? COACH_PHOTOS.cover : COACH_PHOTOS.welcome}
+              alt=""
+              className={`w-full h-full object-cover ${day.dayIndex % 2 ? 'object-[45%_42%]' : 'object-[50%_24%]'}`}
+            />
+          </div>
+          {/* Slanted edge: a skewed block in the banner colour hides the photo's right corner, then a neon slash */}
+          <svg viewBox="0 0 60 168" preserveAspectRatio="none" className="absolute top-0 h-full w-[60px]" style={{ left: 'calc(38% - 40px)' }} aria-hidden>
+            <polygon points="40,0 60,0 60,168 2,168" fill="#111111" />
+            <polygon points="38,0 46,0 8,168 0,168" fill="#9CFF00" />
+          </svg>
+
+          <div className="relative h-full mr-7 ml-[41%] flex flex-col justify-center text-right">
+            <span dir="ltr" className="text-[11px] font-mono font-black tracking-[0.3em] text-[#9CFF00] uppercase">
+              Coach&apos;s word · Day {String(day.dayIndex + 1).padStart(2, '0')}
             </span>
-            <span className="text-[14px] text-[#9CFF00] font-black mt-2">{quote.ar}</span>
-            <span dir="ltr" className="text-[14px] text-gray-300 mt-1" style={{ fontFamily: FONT_HAND }}>
-              — {coach.name}
+            <span dir="ltr" className="mt-1.5 text-[32px] italic uppercase leading-[1.05] text-white" style={{ fontFamily: FONT_DISPLAY }}>
+              {quote.en.split(' ').slice(0, -1).join(' ')}{' '}
+              <span className="text-[#9CFF00]">{quote.en.split(' ').slice(-1)}</span>
             </span>
+            <span className="text-[15px] text-gray-100 font-black mt-1.5">{quote.ar}</span>
+            <div className="mt-2 flex items-center justify-start gap-2">
+              <Quote className="w-4 h-4 text-[#9CFF00]" />
+              <span dir="ltr" className="text-[16px] text-[#9CFF00]" style={{ fontFamily: FONT_HAND }}>
+                {coach.name}
+              </span>
+              <span className="h-[2px] w-10 bg-[#9CFF00]" />
+            </div>
           </div>
         </div>
       </div>
@@ -891,7 +918,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
                   <div>
                     <span className="block text-[15px] font-black text-white">{d.dayNameAr} — {d.workoutFocus || 'تمرين'}</span>
                     <span dir="ltr" className="block text-right text-[12px] font-mono font-black text-[#9CFF00]">
-                      {s.minutes} min · {s.kcal} kcal
+                      {s.minutes} min · {s.kcal} kcal · {INTENSITY_MET[d.intensity ?? 'moderate']} MET
                     </span>
                   </div>
                 </div>
@@ -902,7 +929,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
                 <div className="bg-[#9CFF00] text-black px-4 py-1.5">
                   <span className="block text-[15px] font-black leading-tight">{d.dayNameAr} — {d.workoutFocus || 'تمرين'}</span>
                   <span dir="ltr" className="block text-right text-[11px] font-mono font-black text-black/80">
-                    {s.sets} sets · {s.minutes} min · {s.kcal} kcal
+                    {s.sets} sets · {s.minutes} min · {s.kcal} kcal · {INTENSITY_MET[d.intensity ?? 'moderate']} MET
                   </span>
                 </div>
                 <ul className="divide-y divide-white/5">

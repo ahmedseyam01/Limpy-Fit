@@ -1,6 +1,7 @@
 export type Gender = 'male' | 'female';
 export type Goal = 'fat_loss' | 'extreme_cut' | 'muscle_gain' | 'recomp' | 'maintenance';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'heavy' | 'athlete';
+export type WorkoutIntensity = 'light' | 'moderate' | 'vigorous';
 export type AuthRole = 'admin' | 'trainee' | null;
 
 export interface Trainee {
@@ -120,6 +121,8 @@ export interface DaySchedule {
   workoutFocus?: string;
   /** Session length in minutes as entered by the coach. */
   sessionMinutes?: number;
+  /** Effort level of the session; sets the MET used for calories burned (moderate when missing). */
+  intensity?: WorkoutIntensity;
   exercises?: Exercise[];
   meals: Meal[];
 }

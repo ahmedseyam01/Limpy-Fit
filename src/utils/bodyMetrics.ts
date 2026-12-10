@@ -1,4 +1,4 @@
-import type { DaySchedule, DietPlan, Exercise, Meal, MealType, Trainee } from '../types/nutrition';
+import type { DaySchedule, DietPlan, Exercise, Meal, MealType, Trainee, WorkoutIntensity } from '../types/nutrition';
 import { calculateBMR, calculateTDEE } from './calculator';
 import { hasMacros, sumMacros, type MacroSums } from './plan';
 
@@ -144,10 +144,19 @@ export function mealTimes(count: number, startHour = 8, endHour = 22): string[] 
 /** Hours between meals for an 8:00–22:00 eating window. */
 export const mealGapHours = (count: number) => (count > 1 ? round1(14 / (count - 1)) : 0);
 
+/** MET values for resistance training (Compendium of Physical Activities): light, moderate, vigorous effort. */
+export const INTENSITY_MET: Record<WorkoutIntensity, number> = { light: 3.5, moderate: 5, vigorous: 6 };
+
+export const INTENSITY_LABELS: Record<WorkoutIntensity, string> = {
+  light: 'خفيف',
+  moderate: 'متوسط',
+  vigorous: 'عالي'
+};
+
 export interface SessionNumbers {
   sets: number;
   minutes: number;
-  /** Calories burned: MET 5 (vigorous resistance training) × weight × hours. */
+  /** Calories burned: MET of the day's intensity × weight × hours. */
   kcal: number;
 }
 
@@ -155,14 +164,15 @@ export interface SessionNumbers {
  * Session numbers for a day. The length is the one the coach entered; if none was entered it falls back to
  * ~40 s of work per set plus its rest (90 s if not given), plus a 10-minute warm-up.
  */
-export function sessionNumbers(day: Pick<DaySchedule, 'exercises' | 'sessionMinutes'>, weightKg: number): SessionNumbers {
+export function sessionNumbers(day: Pick<DaySchedule, 'exercises' | 'sessionMinutes' | 'intensity'>, weightKg: number): SessionNumbers {
   const list: Exercise[] = day.exercises ?? [];
   const sets = list.reduce((a, e) => a + positive(e.sets), 0);
   const entered = Math.round(positive(day.sessionMinutes));
   if (!sets && !entered) return { sets: 0, minutes: 0, kcal: 0 };
   const seconds = list.reduce((a, e) => a + positive(e.sets) * (40 + (positive(e.restSeconds) || 90)), 0);
   const minutes = entered || Math.round(seconds / 60 + 10);
-  const kcal = Math.round(5 * positive(weightKg) * (minutes / 60));
+  const met = INTENSITY_MET[day.intensity ?? 'moderate'] ?? INTENSITY_MET.moderate;
+  const kcal = Math.round(met * positive(weightKg) * (minutes / 60));
   return { sets, minutes, kcal };
 }
 

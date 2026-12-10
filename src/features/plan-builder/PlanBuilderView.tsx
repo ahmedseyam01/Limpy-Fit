@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Plus, Sparkles, Timer, Trash2 } from 'lucide-react';
+import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Flame, Plus, Sparkles, Timer, Trash2 } from 'lucide-react';
+import type { WorkoutIntensity } from '../../types/nutrition';
+import { INTENSITY_LABELS, INTENSITY_MET } from '../../utils/bodyMetrics';
 import type { DaySchedule, DietPlan, Exercise, Meal, Trainee } from '../../types/nutrition';
 import { goalLabel, WEEK_DAYS } from '../../constants';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -218,6 +220,33 @@ export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEdit
             placeholder="مثال: 60 — سيبها فاضية في يوم الراحة"
             className="w-full sm:w-2/3 bg-[#141414] border border-[#222222] focus:border-[#9CFF00] text-white text-xs font-bold rounded-xl py-2 px-3 outline-none transition-all placeholder:text-gray-600"
           />
+        </div>
+
+        {/* Session intensity */}
+        <div className="bg-[#0D0D0D] border border-[#262626] p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-white shrink-0">
+            <Flame className="w-4 h-4 text-[#9CFF00]" />
+            <span>شدة التمرين:</span>
+          </div>
+          <div className="w-full sm:w-2/3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="شدة التمرين">
+            {(Object.keys(INTENSITY_MET) as WorkoutIntensity[]).map(level => {
+              const selected = (activeDay?.intensity ?? 'moderate') === level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => updateActiveDay(d => ({ ...d, intensity: level }))}
+                  className={`rounded-xl py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                    selected ? 'bg-[#9CFF00] text-black border-[#9CFF00]' : 'bg-[#141414] text-gray-300 border-[#222222] hover:border-[#9CFF00]/50'
+                  }`}
+                >
+                  {INTENSITY_LABELS[level]} <span className="font-mono opacity-70">({INTENSITY_MET[level]} MET)</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
