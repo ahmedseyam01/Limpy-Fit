@@ -118,17 +118,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto no-scrollbar bg-[#070707]">
-      <div className="relative min-h-full lg:grid lg:grid-cols-2">
-        {/* Coach photo: page background on phones, its own half on wide screens */}
-        <div className="absolute inset-x-0 top-0 h-[72vh] lg:relative lg:h-auto lg:min-h-screen overflow-hidden" aria-hidden>
+      <div className="min-h-full flex flex-col lg:grid lg:grid-cols-2">
+        {/* Coach photo: a short header on phones, its own half on wide screens */}
+        <div className="relative h-[35vh] min-h-[160px] max-h-[340px] lg:h-auto lg:max-h-none lg:min-h-screen shrink-0 overflow-hidden" aria-hidden>
           <img
             src={COACH_PHOTOS.cover}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-[45%_30%] lg:object-[45%_center]"
+            className="absolute inset-0 w-full h-full object-cover object-[45%_62%] lg:object-[45%_center]"
           />
           <div
             className="absolute inset-0 lg:hidden"
-            style={{ background: 'linear-gradient(to bottom, rgba(7,7,7,0.55) 0%, rgba(7,7,7,0) 20%, rgba(7,7,7,0.25) 45%, rgba(7,7,7,0.92) 78%, #070707 100%)' }}
+            style={{ background: 'linear-gradient(to bottom, rgba(7,7,7,0.5) 0%, rgba(7,7,7,0.1) 30%, rgba(7,7,7,0.75) 75%, #070707 100%)' }}
           />
           <div
             className="absolute inset-0 hidden lg:block"
@@ -138,37 +138,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
             }}
           />
 
-          <div className="hidden lg:block absolute top-8 right-10">
+          <div className="absolute top-4 right-4 lg:top-8 lg:right-10">
             <LimbyLogo size="sm" showSubtitle={false} />
           </div>
-          <div className="hidden lg:block absolute bottom-12 right-10 left-10">
-            <Headline large />
-            <div className="mt-8 max-w-lg">{features}</div>
+          <div className="absolute bottom-3 right-5 left-5 lg:bottom-12 lg:right-10 lg:left-10">
+            <Headline />
+            <div className="hidden lg:block mt-8 max-w-lg">{features}</div>
           </div>
         </div>
 
-        {/* Form column */}
-        <div className="relative z-10 min-h-screen flex flex-col px-5 sm:px-8 pt-6 pb-6 lg:px-14 lg:justify-center">
-          <div className="lg:hidden flex justify-center">
-            <LimbyLogo size="sm" showSubtitle={false} />
-          </div>
-          <div className="lg:hidden flex-1 min-h-[350px] pt-5">
-            <Headline />
-          </div>
-
+        {/* Form */}
+        <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 pt-4 pb-4 lg:px-14 lg:py-10">
           <div className="w-full max-w-md mx-auto">
-            <div className="rounded-3xl bg-[#101010]/85 backdrop-blur-xl border border-white/10 p-5 sm:p-7 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
-              <div className="flex items-start justify-between gap-3 mb-5">
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-white">{cfg.title}</h1>
-                  <p className="mt-1 text-xs sm:text-sm text-gray-400 leading-relaxed">{cfg.subtitle}</p>
-                </div>
-                <span className="w-10 h-10 rounded-2xl bg-[#9CFF00] text-black flex items-center justify-center shrink-0">
-                  <cfg.icon className="w-5 h-5" />
-                </span>
+            <div className="sm:rounded-3xl sm:bg-[#101010] sm:border sm:border-white/10 sm:p-7">
+              <div className="mb-4">
+                <h1 className="text-xl sm:text-2xl font-black text-white">{cfg.title}</h1>
+                <p className="mt-1 text-xs sm:text-sm text-gray-400 leading-relaxed [@media(max-height:700px)]:hidden">{cfg.subtitle}</p>
               </div>
 
-              <div role="tablist" aria-label="نوع الحساب" className="grid grid-cols-2 gap-1 p-1 bg-black/60 border border-white/10 rounded-2xl mb-5">
+              <div role="tablist" aria-label="نوع الحساب" className="grid grid-cols-2 gap-1 p-1 bg-black/60 border border-white/10 rounded-2xl mb-4">
                 {(Object.keys(ROLES) as Role[]).map(r => {
                   const Icon = ROLES[r].icon;
                   const selected = role === r;
@@ -190,7 +178,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
                 })}
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div>
                   <label htmlFor="login-id" className="block text-xs font-bold text-gray-300 mb-1.5">
                     {cfg.idLabel}
@@ -270,9 +258,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
               </form>
             </div>
 
-            <div className="lg:hidden mt-4">{features}</div>
-
-            <div className="mt-6 text-center text-[10px] text-gray-500 font-mono tracking-[0.2em] uppercase space-y-1" dir="ltr">
+            <div className="mt-5 [@media(max-height:700px)]:mt-3 text-center text-[10px] text-gray-500 font-mono tracking-[0.2em] uppercase space-y-1" dir="ltr">
               <p>LIMBY FIT © 2026 · All rights reserved</p>
               <p>
                 Designed &amp; Developed by <span className="text-[#9CFF00] font-black normal-case tracking-normal whitespace-nowrap">Ahmed Seyam</span>
@@ -286,20 +272,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
 };
 
 /** Brand headline in the same display type as the PDF cover. */
-const Headline: React.FC<{ large?: boolean }> = ({ large }) => (
+const Headline: React.FC = () => (
   <div>
-    <span dir="ltr" className="block text-right text-[10px] sm:text-xs font-mono tracking-[0.4em] text-[#9CFF00] uppercase">
+    <span dir="ltr" className="block text-right text-[10px] lg:text-xs font-mono tracking-[0.4em] text-[#9CFF00] uppercase">
       Online coaching
     </span>
     <h2
       dir="ltr"
-      className={`mt-2 text-right italic uppercase leading-[0.9] text-white ${large ? 'text-7xl xl:text-8xl' : 'text-[52px] sm:text-6xl'}`}
+      className="mt-1 lg:mt-2 text-right italic uppercase leading-[0.9] text-white text-[38px] sm:text-5xl lg:text-7xl xl:text-8xl"
       style={{ fontFamily: "'Anton', 'Montserrat', sans-serif" }}
     >
-      Fuel your
-      <br />
+      Fuel your <br className="hidden lg:block" />
       <span className="text-[#9CFF00]">progress</span>
     </h2>
-    <p className={`mt-3 font-bold text-gray-200 ${large ? 'text-lg' : 'text-sm'}`}>أكل صح. تمرين صح. نتيجة حقيقية.</p>
+    <p className="hidden lg:block mt-3 text-lg font-bold text-gray-200">أكل صح. تمرين صح. نتيجة حقيقية.</p>
   </div>
 );
