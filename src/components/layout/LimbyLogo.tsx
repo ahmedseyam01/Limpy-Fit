@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface LimbyLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -7,6 +7,8 @@ interface LimbyLogoProps {
 }
 
 export const LimbyLogo: React.FC<LimbyLogoProps> = ({ size = 'md', showSubtitle = true, className = '' }) => {
+  // Unique per logo: a shared id breaks the L when another copy of the logo is hidden (display: none).
+  const silverId = `silver-grad-${useId().replace(/:/g, '')}`;
   const sizeClasses = {
     sm: 'h-8',
     md: 'h-12',
@@ -36,7 +38,7 @@ export const LimbyLogo: React.FC<LimbyLogoProps> = ({ size = 'md', showSubtitle 
           {/* Metallic Silver L Part */}
           <path 
             d="M25 15 L75 15 L45 110 L115 110 L105 145 L10 145 Z" 
-            fill="url(#silver-grad)" 
+            fill={`url(#${silverId})`} 
             stroke="#ffffff" 
             strokeWidth="1.5"
           />
@@ -54,7 +56,7 @@ export const LimbyLogo: React.FC<LimbyLogoProps> = ({ size = 'md', showSubtitle 
           />
           {/* Gradients */}
           <defs>
-            <linearGradient id="silver-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={silverId} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#FFFFFF" />
               <stop offset="50%" stopColor="#D1D5DB" />
               <stop offset="100%" stopColor="#9CA3AF" />

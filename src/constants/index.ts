@@ -68,7 +68,8 @@ export { CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD } from '../../shared
 /** Coach photos bundled in /public/coach (PDF export and login screen). Swap the files to change them. */
 export const COACH_PHOTOS = {
   cover: '/coach/coach-pose.jpg',
-  welcome: '/coach/coach-flex.jpg'
+  welcome: '/coach/coach-flex.jpg',
+  dumbbells: '/coach/dumbbells.jpg'
 } as const;
 
 export type AdminView = 'list' | 'plan' | 'pdf' | 'settings';

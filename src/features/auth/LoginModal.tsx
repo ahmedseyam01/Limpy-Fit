@@ -300,7 +300,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
 
         <div className="relative z-10 shrink-0 lg:flex-1 lg:flex lg:items-center lg:gap-10 lg:px-12 lg:py-6">
           {/* Form: first in RTL, so it sits on the right on wide screens */}
-          <div className="relative px-6 pt-1 pb-4 lg:p-0 lg:w-[430px] xl:w-[470px] lg:shrink-0">
+          <div className="relative px-6 pt-1 pb-16 [@media(max-height:740px)]:pb-10 lg:p-0 lg:w-[430px] xl:w-[470px] lg:shrink-0">
             <div className="relative max-w-md mx-auto lg:max-w-none">
               <div className="lg:hidden flex items-center gap-3 mb-2" dir="ltr">
                 <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#9CFF00]/60" />
@@ -395,40 +395,15 @@ const PhoneDecor: React.FC = () => (
       <polygon points="100,8 100,34 46,100 22,100" fill="url(#lf-band-b)" />
       <polygon points="100,44 100,47 60,100 57,100" fill="#9CFF00" opacity="0.7" />
     </svg>
-    <Dumbbells className="absolute -left-5 -bottom-2 w-[165px] opacity-80" />
+    {/* Dumbbells photo in the bottom corner, faded so only the corner shows */}
+    <img
+      src={COACH_PHOTOS.dumbbells}
+      alt=""
+      className="absolute left-0 bottom-0 w-[42%]"
+      style={{
+        WebkitMaskImage: 'radial-gradient(ellipse 85% 95% at 0% 100%, #000 70%, transparent 100%)',
+        maskImage: 'radial-gradient(ellipse 85% 95% at 0% 100%, #000 70%, transparent 100%)'
+      }}
+    />
   </div>
-);
-
-/** Two dark gym dumbbells, drawn in SVG so no extra image is downloaded. */
-const Dumbbells: React.FC<{ className: string }> = ({ className }) => (
-  <svg viewBox="0 0 220 150" className={className}>
-    <defs>
-      <linearGradient id="lf-plate" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#7a7a7a" />
-        <stop offset="0.45" stopColor="#3a3a3a" />
-        <stop offset="1" stopColor="#161616" />
-      </linearGradient>
-      <linearGradient id="lf-bar" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#d0d0d0" />
-        <stop offset="0.5" stopColor="#7a7a7a" />
-        <stop offset="1" stopColor="#333" />
-      </linearGradient>
-    </defs>
-    {/* back dumbbell */}
-    <g transform="translate(30 20) rotate(-18 60 40)" opacity="0.7">
-      <rect x="30" y="36" width="70" height="8" rx="3" fill="url(#lf-bar)" />
-      <rect x="10" y="14" width="20" height="52" rx="7" fill="url(#lf-plate)" />
-      <rect x="100" y="14" width="20" height="52" rx="7" fill="url(#lf-plate)" />
-    </g>
-    {/* front dumbbell */}
-    <g transform="translate(10 62) rotate(-12 100 40)">
-      <rect x="52" y="34" width="96" height="11" rx="4" fill="url(#lf-bar)" />
-      <rect x="46" y="30" width="8" height="19" rx="2" fill="#3a3a3a" />
-      <rect x="146" y="30" width="8" height="19" rx="2" fill="#3a3a3a" />
-      <rect x="14" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#9CFF00" strokeOpacity="0.35" />
-      <rect x="154" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#9CFF00" strokeOpacity="0.35" />
-      <rect x="20" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.25" />
-      <rect x="160" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.25" />
-    </g>
-  </svg>
 );
