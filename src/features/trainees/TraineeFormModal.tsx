@@ -8,7 +8,8 @@ import { todayIso } from '../../utils/date';
 
 const DEFAULT_WORKOUT_DAYS = 4;
 
-const DEFAULTS = { age: 25, height: 175, weight: 80, gender: 'male', goal: 'fat_loss', activityLevel: 'heavy' } as const;
+// Body numbers start empty for a new trainee: nothing is calculated until the coach enters them.
+const DEFAULTS = { gender: 'male', goal: 'fat_loss', activityLevel: 'heavy' } as const;
 
 /** Phone digits without leading zeros, so "+20 100…" and "0100…" compare equal. */
 const phoneKey = (phone: string) => normalizePhone(phone).replace(/^0+/, '');
@@ -57,10 +58,10 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
   const isEdit = !!trainee;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [age, setAge] = useState<number | ''>(DEFAULTS.age);
+  const [age, setAge] = useState<number | ''>('');
   const [gender, setGender] = useState<Gender>(DEFAULTS.gender);
-  const [height, setHeight] = useState<number | ''>(DEFAULTS.height);
-  const [weight, setWeight] = useState<number | ''>(DEFAULTS.weight);
+  const [height, setHeight] = useState<number | ''>('');
+  const [weight, setWeight] = useState<number | ''>('');
   const [goal, setGoal] = useState<Goal>(DEFAULTS.goal);
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(DEFAULTS.activityLevel);
   const [notes, setNotes] = useState('');
@@ -82,10 +83,10 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     if (!isOpen) return;
     setName(trainee?.name ?? '');
     setPhone(trainee?.phone ?? '');
-    setAge(trainee?.age ?? DEFAULTS.age);
+    setAge(trainee?.age ?? '');
     setGender(trainee?.gender ?? DEFAULTS.gender);
-    setHeight(trainee?.height ?? DEFAULTS.height);
-    setWeight(trainee?.weight ?? DEFAULTS.weight);
+    setHeight(trainee?.height ?? '');
+    setWeight(trainee?.weight ?? '');
     setGoal(trainee?.goal ?? DEFAULTS.goal);
     setActivityLevel(trainee?.activityLevel ?? DEFAULTS.activityLevel);
     setNotes(trainee?.notes ?? '');
@@ -175,7 +176,12 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     progressLogs: []
   };
 
-  const stats = computeTraineeNutritionStats(tempTrainee);
+  // Only calculate once age, height and weight are all entered and within the input ranges.
+  const hasBodyData =
+    Number(age) >= 12 && Number(age) <= 90 &&
+    Number(height) >= 120 && Number(height) <= 230 &&
+    Number(weight) >= 30 && Number(weight) <= 250;
+  const stats = hasBodyData ? computeTraineeNutritionStats(tempTrainee) : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,16 +252,7 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
         {/* Modal Scrollable Body Content (Direct scroll inside modal) */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 touch-pan-y overscroll-contain no-scrollbar">
 
-        {/* Coach Custom Design Info Banner */}
-        <div className="p-3 bg-[#9CFF00]/10 border border-[#9CFF00]/30 rounded-2xl flex items-center gap-2.5 text-xs text-[#9CFF00]">
-          <Sparkles className="w-4.5 h-4.5 shrink-0" />
-          <div>
-            <span className="font-bold block text-[11px] sm:text-xs">🎨 مصمم الأنظمة الغذائية التفاعلي الخاص بك!</span>
-            <span className="text-[11px] sm:text-[11px] text-gray-300 block leading-tight mt-0.5">أنت من يختار الوجبات والجرامات، والنظام يحسب السعرات والماكروز فوراً ويجهز ملف PDF جاهز للطباعة.</span>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 mt-4 sm:mt-5">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           {/* Section 1: Basic Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
@@ -471,31 +468,37 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
               <span className="text-[11px] text-gray-400 font-mono">Mifflin-St Jeor Formula</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
-                <span className="text-[11px] text-gray-400 block">احتياج السعرات</span>
-                <span dir="ltr" className="text-lg font-black text-[#9CFF00] block">{stats.targetCalories} kcal</span>
-                <span className="text-[10px] text-gray-500 block">TDEE: {stats.tdee}</span>
-              </div>
+            {stats ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
+                  <span className="text-[11px] text-gray-400 block">احتياج السعرات</span>
+                  <span dir="ltr" className="text-lg font-black text-[#9CFF00] block">{stats.targetCalories} kcal</span>
+                  <span className="text-[10px] text-gray-500 block">TDEE: {stats.tdee}</span>
+                </div>
 
-              <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
-                <span className="text-[11px] text-gray-400 block">البروتين اليومي</span>
-                <span className="text-lg font-black text-white">{stats.macros.proteinGrams}g</span>
-                <span className="text-[10px] text-blue-400 block">{stats.macros.proteinRatio}g / kg</span>
-              </div>
+                <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
+                  <span className="text-[11px] text-gray-400 block">البروتين اليومي</span>
+                  <span className="text-lg font-black text-white">{stats.macros.proteinGrams}g</span>
+                  <span className="text-[10px] text-blue-400 block">{stats.macros.proteinRatio}g / kg</span>
+                </div>
 
-              <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
-                <span className="text-[11px] text-gray-400 block">النشويات (Carbs)</span>
-                <span className="text-lg font-black text-white">{stats.macros.carbsGrams}g</span>
-                <span className="text-[10px] text-emerald-400 block">طاقة التمرين</span>
-              </div>
+                <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
+                  <span className="text-[11px] text-gray-400 block">النشويات (Carbs)</span>
+                  <span className="text-lg font-black text-white">{stats.macros.carbsGrams}g</span>
+                  <span className="text-[10px] text-emerald-400 block">طاقة التمرين</span>
+                </div>
 
-              <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
-                <span className="text-[11px] text-gray-400 block">الدهون الصحّية</span>
-                <span className="text-lg font-black text-white">{stats.macros.fatsGrams}g</span>
-                <span className="text-[10px] text-amber-400 block">الهرمونات</span>
+                <div className="bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
+                  <span className="text-[11px] text-gray-400 block">الدهون الصحّية</span>
+                  <span className="text-lg font-black text-white">{stats.macros.fatsGrams}g</span>
+                  <span className="text-[10px] text-amber-400 block">الهرمونات</span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <p className="text-center text-xs text-gray-400 py-4">
+                دخّل السن والطول والوزن عشان نحسب السعرات والماكروز.
+              </p>
+            )}
           </div>
 
           <div>
