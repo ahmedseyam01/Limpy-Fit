@@ -395,7 +395,7 @@ const PhoneDecor: React.FC = () => (
       <polygon points="100,8 100,34 46,100 22,100" fill="url(#lf-band-b)" />
       <polygon points="100,44 100,47 60,100 57,100" fill="#9CFF00" opacity="0.7" />
     </svg>
-    <Dumbbells className="absolute -left-12 -bottom-10 w-[240px] opacity-90" />
+    <Dumbbells className="absolute -left-5 -bottom-2 w-[165px] opacity-80" />
   </div>
 );
 
@@ -404,14 +404,14 @@ const Dumbbells: React.FC<{ className: string }> = ({ className }) => (
   <svg viewBox="0 0 220 150" className={className}>
     <defs>
       <linearGradient id="lf-plate" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#4a4a4a" />
-        <stop offset="0.5" stopColor="#1c1c1c" />
-        <stop offset="1" stopColor="#0b0b0b" />
+        <stop offset="0" stopColor="#7a7a7a" />
+        <stop offset="0.45" stopColor="#3a3a3a" />
+        <stop offset="1" stopColor="#161616" />
       </linearGradient>
       <linearGradient id="lf-bar" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#9a9a9a" />
-        <stop offset="0.5" stopColor="#4d4d4d" />
-        <stop offset="1" stopColor="#222" />
+        <stop offset="0" stopColor="#d0d0d0" />
+        <stop offset="0.5" stopColor="#7a7a7a" />
+        <stop offset="1" stopColor="#333" />
       </linearGradient>
     </defs>
     {/* back dumbbell */}
@@ -425,10 +425,10 @@ const Dumbbells: React.FC<{ className: string }> = ({ className }) => (
       <rect x="52" y="34" width="96" height="11" rx="4" fill="url(#lf-bar)" />
       <rect x="46" y="30" width="8" height="19" rx="2" fill="#3a3a3a" />
       <rect x="146" y="30" width="8" height="19" rx="2" fill="#3a3a3a" />
-      <rect x="14" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#555" strokeOpacity="0.4" />
-      <rect x="154" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#555" strokeOpacity="0.4" />
-      <rect x="20" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.08" />
-      <rect x="160" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.08" />
+      <rect x="14" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#9CFF00" strokeOpacity="0.35" />
+      <rect x="154" y="4" width="32" height="72" rx="10" fill="url(#lf-plate)" stroke="#9CFF00" strokeOpacity="0.35" />
+      <rect x="20" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.25" />
+      <rect x="160" y="12" width="4" height="56" rx="2" fill="#ffffff" opacity="0.25" />
     </g>
   </svg>
 );
