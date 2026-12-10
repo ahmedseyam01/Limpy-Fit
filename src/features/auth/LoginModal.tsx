@@ -300,7 +300,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
 
         <div className="relative z-10 shrink-0 lg:flex-1 lg:flex lg:items-center lg:gap-10 lg:px-12 lg:py-6">
           {/* Form: first in RTL, so it sits on the right on wide screens */}
-          <div className="relative px-6 pt-1 pb-16 [@media(max-height:740px)]:pb-10 lg:p-0 lg:w-[430px] xl:w-[470px] lg:shrink-0">
+          <div className="relative px-6 pt-1 pb-24 [@media(max-height:740px)]:pb-14 lg:p-0 lg:w-[430px] xl:w-[470px] lg:shrink-0">
             <div className="relative max-w-md mx-auto lg:max-w-none">
               <div className="lg:hidden flex items-center gap-3 mb-2" dir="ltr">
                 <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#9CFF00]/60" />
@@ -395,14 +395,16 @@ const PhoneDecor: React.FC = () => (
       <polygon points="100,8 100,34 46,100 22,100" fill="url(#lf-band-b)" />
       <polygon points="100,44 100,47 60,100 57,100" fill="#9CFF00" opacity="0.7" />
     </svg>
-    {/* Dumbbells photo in the bottom corner, faded so only the corner shows */}
+    {/* Dumbbells and gym floor along the bottom, fading out at the top and right */}
     <img
       src={COACH_PHOTOS.dumbbells}
       alt=""
-      className="absolute left-0 bottom-0 w-[42%]"
+      className="absolute left-0 bottom-0 w-[82%]"
       style={{
-        WebkitMaskImage: 'radial-gradient(ellipse 85% 95% at 0% 100%, #000 70%, transparent 100%)',
-        maskImage: 'radial-gradient(ellipse 85% 95% at 0% 100%, #000 70%, transparent 100%)'
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 38%), linear-gradient(to left, transparent 0%, #000 22%)',
+        WebkitMaskComposite: 'source-in',
+        maskImage: 'linear-gradient(to bottom, transparent 0%, #000 38%), linear-gradient(to left, transparent 0%, #000 22%)',
+        maskComposite: 'intersect'
       }}
     />
   </div>
