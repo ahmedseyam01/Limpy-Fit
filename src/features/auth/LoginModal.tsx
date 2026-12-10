@@ -72,12 +72,6 @@ const FEATURES = [
 const inputClass =
   'w-full bg-[#111111] border border-[#2a2a2a] hover:border-[#3a3a3a] focus:border-[#9CFF00] focus:ring-2 focus:ring-[#9CFF00]/15 text-white rounded-2xl py-3 [@media(max-height:700px)]:py-2.5 pr-12 text-sm outline-none transition-colors placeholder:text-gray-500';
 
-/** Forgot-password help: there is no self-service reset, so say who resets it. */
-const FORGOT_HELP: Record<Role, string> = {
-  admin: 'تواصل مع مطوّر السيستم عشان يعيد تعيين كلمة مرور الكابتن.',
-  trainee: 'اطلب كلمة المرور الجديدة من الكابتن بتاعك.'
-};
-
 /** Green bar + label, as in the brand style. */
 const FieldLabel: React.FC<{ htmlFor: string; children: React.ReactNode }> = ({ htmlFor, children }) => (
   <label htmlFor={htmlFor} className="flex items-center gap-2 text-xs font-bold text-gray-200 mb-1.5">
@@ -102,7 +96,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
     trainee: { id: '', password: '' }
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [showForgot, setShowForgot] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -114,7 +107,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
   const switchRole = (next: Role) => {
     setRole(next);
     setError('');
-    setShowForgot(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -129,201 +121,229 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
     }
   };
 
-  const features = (
-    <ul className="grid grid-cols-3 gap-2">
-      {FEATURES.map(f => (
-        <li key={f.label} className="flex flex-col items-center text-center gap-1.5 rounded-2xl bg-[#0d0d0d]/70 border border-white/10 px-2 py-3">
-          <f.icon className="w-4 h-4 text-[#9CFF00]" />
-          <span className="text-[11px] font-bold text-gray-200 leading-snug">{f.label}</span>
-        </li>
-      ))}
-    </ul>
+  const form = (
+    <>
+      <div className="text-center mb-4 [@media(max-height:700px)]:mb-3 lg:mb-6">
+        <h1 className="text-2xl sm:text-3xl font-black text-white">{cfg.title}</h1>
+        <p className="mt-1 text-xs sm:text-sm text-gray-400 [@media(max-height:700px)]:hidden lg:!block">{cfg.subtitle}</p>
+      </div>
+
+      <div role="tablist" aria-label="نوع الحساب" className="grid grid-cols-2 gap-1 p-1 bg-[#111] border border-[#2a2a2a] rounded-full mb-4 [@media(max-height:700px)]:mb-3 lg:mb-5">
+        {(Object.keys(ROLES) as Role[]).map(r => {
+          const Icon = ROLES[r].icon;
+          const selected = role === r;
+          return (
+            <button
+              key={r}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => switchRole(r)}
+              className={`py-2.5 rounded-full text-sm font-black transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                selected
+                  ? 'bg-gradient-to-b from-[#B8FF3D] to-[#8FE600] text-black shadow-[0_0_18px_rgba(156,255,0,0.45)]'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {ROLES[r].tab}
+            </button>
+          );
+        })}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-3.5 [@media(max-height:700px)]:space-y-2.5 lg:space-y-4">
+        <div>
+          <FieldLabel htmlFor="login-id">{cfg.idLabel}</FieldLabel>
+          <div className="relative">
+            <cfg.idIcon className="w-[18px] h-[18px] text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="login-id"
+              key={`id-${role}`}
+              type={cfg.idType}
+              dir="ltr"
+              name="username"
+              value={current.id}
+              onChange={e => setField('id', e.target.value)}
+              required
+              autoComplete="username"
+              inputMode={cfg.idType === 'email' ? 'email' : 'text'}
+              placeholder={cfg.idPlaceholder}
+              className={`${inputClass} pl-4 text-left`}
+            />
+          </div>
+        </div>
+
+        <div>
+          <FieldLabel htmlFor="login-password">كلمة المرور</FieldLabel>
+          <div className="relative">
+            <cfg.passIcon className="w-[18px] h-[18px] text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="login-password"
+              key={`pw-${role}`}
+              type={showPassword ? 'text' : 'password'}
+              dir="ltr"
+              name="password"
+              value={current.password}
+              onChange={e => setField('password', e.target.value)}
+              required
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className={`${inputClass} pl-12 text-left`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(v => !v)}
+              aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-gray-400 hover:text-white cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-400 leading-relaxed">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full !mt-5 bg-gradient-to-b from-[#B8FF3D] to-[#8FE600] hover:from-[#C6FF5E] hover:to-[#9CFF00] disabled:opacity-70 text-black font-black py-3.5 [@media(max-height:700px)]:py-3 rounded-full text-base transition-colors flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98] shadow-[0_0_28px_rgba(156,255,0,0.45)]"
+        >
+          {loading ? (
+            <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" aria-label="جاري الدخول" />
+          ) : (
+            <>
+              <span>{cfg.submit}</span>
+              <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+            </>
+          )}
+        </button>
+      </form>
+    </>
   );
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden no-scrollbar bg-[#070707]">
-      <div className="relative min-h-full flex flex-col lg:grid lg:grid-cols-2 overflow-hidden">
-        {/* Coach photo: a header on phones, its own half on wide screens */}
-        <div className="relative h-[32vh] min-h-[170px] max-h-[340px] lg:h-auto lg:max-h-none lg:min-h-screen shrink-0 overflow-hidden" aria-hidden>
+      <div className="relative min-h-full flex flex-col overflow-hidden">
+        {/* Wide screens: coach photo behind the whole page, fading into the form side */}
+        <div className="hidden lg:block absolute inset-0 pointer-events-none" aria-hidden>
+          <img src={COACH_PHOTOS.cover} alt="" className="absolute left-0 top-0 h-full w-[64%] object-cover object-[50%_62%]" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to right, rgba(7,7,7,0.35) 0%, rgba(7,7,7,0.15) 30%, rgba(7,7,7,0.75) 52%, #070707 64%), linear-gradient(to top, #070707 0%, rgba(7,7,7,0.6) 22%, rgba(7,7,7,0) 45%)'
+            }}
+          />
+          <Slash className="-left-6 bottom-0 h-40 w-16 rotate-180" />
+          <Slash className="left-[46%] -top-6 h-64 w-24" />
+          <Slash className="right-0 top-0 h-48 w-16" />
+        </div>
+
+        {/* Wide screens: top bar */}
+        <div className="hidden lg:flex relative items-center justify-between px-12 pt-7" dir="ltr">
+          <LimbyLogo size="sm" showSubtitle={false} />
+          <span className="text-xs font-mono tracking-[0.4em] text-gray-300 uppercase">
+            Train <span className="text-[#9CFF00]">•</span> Track <span className="text-[#9CFF00]">•</span> Improve
+          </span>
+        </div>
+
+        {/* Phones: photo header that takes whatever height the form leaves */}
+        <div className="lg:hidden relative flex-1 min-h-[170px] overflow-hidden" aria-hidden>
           <img
             src={COACH_PHOTOS.cover}
             alt=""
-            className="absolute top-0 h-full max-w-none w-[150%] -left-[22%] object-cover object-[50%_58%] lg:w-full lg:left-0 lg:object-[45%_center]"
+            className="absolute top-0 h-full max-w-none w-[150%] -left-[22%] object-cover object-[50%_45%]"
           />
           <div
-            className="absolute inset-0 lg:hidden"
-            style={{ background: 'linear-gradient(to bottom, rgba(7,7,7,0.35) 0%, rgba(7,7,7,0) 30%, rgba(7,7,7,0.55) 72%, #070707 100%)' }}
+            className="absolute inset-0"
+            style={{ background: 'linear-gradient(to bottom, rgba(7,7,7,0.35) 0%, rgba(7,7,7,0) 30%, rgba(7,7,7,0.6) 74%, #070707 97%)' }}
           />
-          <div
-            className="absolute inset-0 hidden lg:block"
-            style={{
-              background:
-                'linear-gradient(to top, #070707 0%, rgba(7,7,7,0.85) 28%, rgba(7,7,7,0) 58%), linear-gradient(to left, rgba(7,7,7,0) 70%, #070707 100%)'
-            }}
-          />
-          <Slash className="left-0 top-[8%] h-[85%] w-12 lg:w-20" />
-
-          <div className="absolute top-4 right-4 lg:top-8 lg:right-10">
+          <Slash className="left-0 top-[8%] h-[80%] w-12" />
+          <div className="absolute top-4 right-4">
             <LimbyLogo size="sm" showSubtitle={false} />
           </div>
-          <div className="absolute right-4 bottom-[16%] lg:hidden">
+          <div className="absolute right-4 bottom-[14%]">
             <Headline />
-          </div>
-          <div className="hidden lg:block absolute bottom-12 right-10 left-10">
-            <div className="flex justify-end mb-8">
-              <Headline />
-            </div>
-            <p className="text-lg font-bold text-gray-200 mb-5">أكل صح. تمرين صح. نتيجة حقيقية.</p>
-            <div className="max-w-lg">{features}</div>
           </div>
         </div>
 
-        {/* Form */}
-        <div className="relative flex-1 flex flex-col justify-center px-6 sm:px-8 pt-3 pb-4 lg:px-14 lg:py-10">
-          <Slash className="-right-1 -bottom-4 h-40 w-14 lg:hidden" />
-          <div className="relative w-full max-w-md mx-auto">
-            <div className="flex items-center gap-3" dir="ltr">
-              <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#9CFF00]/60" />
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.45em] text-[#9CFF00] uppercase">Online coaching</span>
-              <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#9CFF00]/60" />
-            </div>
-
-            <div className="text-center mt-2 mb-4 [@media(max-height:700px)]:mb-3">
-              <h1 className="text-2xl sm:text-3xl font-black text-white">{cfg.title}</h1>
-              <p className="mt-1 text-xs sm:text-sm text-gray-400 [@media(max-height:700px)]:hidden">{cfg.subtitle}</p>
-            </div>
-
-            <div role="tablist" aria-label="نوع الحساب" className="grid grid-cols-2 gap-1 p-1 bg-[#111] border border-[#2a2a2a] rounded-full mb-4 [@media(max-height:700px)]:mb-3">
-              {(Object.keys(ROLES) as Role[]).map(r => {
-                const Icon = ROLES[r].icon;
-                const selected = role === r;
-                return (
-                  <button
-                    key={r}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => switchRole(r)}
-                    className={`py-2.5 rounded-full text-sm font-black transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-                      selected
-                        ? 'bg-gradient-to-b from-[#B8FF3D] to-[#8FE600] text-black shadow-[0_0_18px_rgba(156,255,0,0.45)]'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    {ROLES[r].tab}
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-3.5 [@media(max-height:700px)]:space-y-2.5">
-              <div>
-                <FieldLabel htmlFor="login-id">{cfg.idLabel}</FieldLabel>
-                <div className="relative">
-                  <cfg.idIcon className="w-[18px] h-[18px] text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="login-id"
-                    key={`id-${role}`}
-                    type={cfg.idType}
-                    dir="ltr"
-                    name="username"
-                    value={current.id}
-                    onChange={e => setField('id', e.target.value)}
-                    required
-                    autoComplete="username"
-                    inputMode={cfg.idType === 'email' ? 'email' : 'text'}
-                    placeholder={cfg.idPlaceholder}
-                    className={`${inputClass} pl-4 text-left`}
-                  />
-                </div>
+        <div className="relative shrink-0 lg:flex-1 lg:flex lg:items-center lg:gap-10 lg:px-12 lg:py-6">
+          {/* Form: first in RTL, so it sits on the right on wide screens */}
+          <div className="relative px-6 pt-1 pb-4 lg:p-0 lg:w-[430px] xl:w-[470px] lg:shrink-0">
+            <Slash className="lg:hidden -right-7 -bottom-4 h-40 w-14" />
+            <div className="relative max-w-md mx-auto lg:max-w-none">
+              <div className="lg:hidden flex items-center gap-3 mb-2" dir="ltr">
+                <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#9CFF00]/60" />
+                <span className="text-[10px] font-mono font-bold tracking-[0.45em] text-[#9CFF00] uppercase">Online coaching</span>
+                <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#9CFF00]/60" />
               </div>
 
-              <div>
-                <FieldLabel htmlFor="login-password">كلمة المرور</FieldLabel>
-                <div className="relative">
-                  <cfg.passIcon className="w-[18px] h-[18px] text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="login-password"
-                    key={`pw-${role}`}
-                    type={showPassword ? 'text' : 'password'}
-                    dir="ltr"
-                    name="password"
-                    value={current.password}
-                    onChange={e => setField('password', e.target.value)}
-                    required
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    className={`${inputClass} pl-12 text-left`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(v => !v)}
-                    aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-gray-400 hover:text-white cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
-                  </button>
-                </div>
-                <div className="mt-1.5 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setShowForgot(v => !v)}
-                    aria-expanded={showForgot}
-                    className="text-xs text-[#9CFF00] underline underline-offset-4 decoration-[#9CFF00]/50 hover:decoration-[#9CFF00] cursor-pointer"
-                  >
-                    نسيت كلمة المرور؟
-                  </button>
-                </div>
-                {showForgot && <p className="mt-1 text-[11px] text-gray-400 text-left">{FORGOT_HELP[role]}</p>}
+              <div className="lg:rounded-3xl lg:bg-[#0d0d0d]/90 lg:border lg:border-white/10 lg:p-8 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
+                {form}
               </div>
 
-              {error && (
-                <div role="alert" className="p-3 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-400 leading-relaxed">
-                  {error}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-gradient-to-b from-[#B8FF3D] to-[#8FE600] hover:from-[#C6FF5E] hover:to-[#9CFF00] disabled:opacity-70 text-black font-black py-3.5 [@media(max-height:700px)]:py-3 rounded-full text-base transition-colors flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98] shadow-[0_0_28px_rgba(156,255,0,0.45)]"
-              >
-                {loading ? (
-                  <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" aria-label="جاري الدخول" />
-                ) : (
-                  <>
-                    <span>{cfg.submit}</span>
-                    <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-5 [@media(max-height:700px)]:mt-3 pt-3 border-t border-[#262626] mx-6 text-center text-[10px] text-gray-400 font-mono tracking-[0.2em] uppercase space-y-1" dir="ltr">
-              <p>LIMBY FIT © 2026 · All rights reserved</p>
-              <p>
-                Designed &amp; Developed by <span className="text-[#9CFF00] normal-case tracking-[0.1em] whitespace-nowrap">Ahmed Seyam</span>
-              </p>
+              <div className="lg:hidden mt-5 [@media(max-height:700px)]:mt-3 pt-3 border-t border-[#262626] mx-6 text-center text-[10px] text-gray-400 font-mono tracking-[0.2em] uppercase space-y-1" dir="ltr">
+                <p>LIMBY FIT © 2026 · All rights reserved</p>
+                <p>
+                  Designed &amp; Developed by <span className="text-[#9CFF00] normal-case tracking-[0.1em] whitespace-nowrap">Ahmed Seyam</span>
+                </p>
+              </div>
             </div>
           </div>
+
+          {/* Wide screens: brand hero on the left */}
+          <div className="hidden lg:flex flex-1 self-stretch flex-col justify-end" dir="ltr">
+            <Headline large />
+            <p className="mt-6 text-xs xl:text-sm font-mono tracking-[0.45em] text-gray-200 uppercase">
+              Stronger <span className="text-[#9CFF00]">•</span> Healthier <span className="text-[#9CFF00]">•</span> Happier
+            </p>
+            <ul className="mt-7 flex gap-10" dir="rtl">
+              {FEATURES.map(f => (
+                <li key={f.label} className="flex flex-col items-start gap-2 text-sm font-bold text-gray-100">
+                  <f.icon className="w-6 h-6 text-[#9CFF00]" />
+                  {f.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Wide screens: footer bar */}
+        <div className="hidden lg:flex relative items-center justify-center gap-4 border-t border-white/10 px-12 py-4 text-[11px] font-mono tracking-[0.2em] text-gray-400 uppercase" dir="ltr">
+          <span>LIMBY FIT © 2026 · All rights reserved</span>
+          <span className="text-gray-600">|</span>
+          <span>
+            Designed &amp; Developed by <span className="text-[#9CFF00] normal-case tracking-[0.1em]">Ahmed Seyam</span>
+          </span>
         </div>
       </div>
     </div>
   );
 };
 
-/** Tilted brand headline with a neon swoosh, in the PDF cover's display type. */
-const Headline: React.FC = () => (
-  <div dir="ltr" className="-rotate-6 origin-bottom-right text-right">
-    <h2
-      className="italic uppercase leading-[0.88] text-[40px] sm:text-5xl lg:text-6xl xl:text-7xl"
-      style={{ fontFamily: "'Anton', 'Montserrat', sans-serif" }}
-    >
-      <span className="block bg-gradient-to-b from-white to-[#b5b5b5] bg-clip-text text-transparent">Fuel your</span>
-      <span className="block bg-gradient-to-b from-[#C6FF4D] to-[#7ACC00] bg-clip-text text-transparent pr-1">Progress</span>
+/** Brand headline with a neon swoosh: display type for "Fuel your", brush lettering for "Progress". */
+const Headline: React.FC<{ large?: boolean }> = ({ large }) => (
+  <div dir="ltr" className={`-rotate-6 ${large ? 'origin-bottom-left text-left' : 'origin-bottom-right text-right'}`}>
+    <h2 className="uppercase leading-[0.9]">
+      <span
+        className={`block italic bg-gradient-to-b from-white to-[#b5b5b5] bg-clip-text text-transparent ${large ? 'text-7xl xl:text-8xl' : 'text-[36px] sm:text-5xl'}`}
+        style={{ fontFamily: "'Anton', 'Montserrat', sans-serif" }}
+      >
+        Fuel your
+      </span>
+      <span
+        className={`block text-[#9CFF00] ${large ? 'text-7xl xl:text-[88px] -mt-1 pl-10' : 'text-[38px] sm:text-5xl'}`}
+        style={{ fontFamily: "'Permanent Marker', 'Anton', cursive" }}
+      >
+        Progress
+      </span>
     </h2>
-    <svg viewBox="0 0 200 14" className="mt-1 mr-1 ml-auto w-[80%] h-3 lg:h-4" aria-hidden>
+    <svg viewBox="0 0 200 14" className={`mt-1 h-3 ${large ? 'w-[70%] ml-16 h-4' : 'w-[80%] mr-1 ml-auto'}`} aria-hidden>
       <path d="M2 11 C 60 5, 130 3, 198 2 L 196 6 C 130 7, 70 10, 6 13 Z" fill="#9CFF00" />
     </svg>
   </div>
