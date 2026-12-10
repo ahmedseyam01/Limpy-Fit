@@ -36,6 +36,15 @@ function useFitScale() {
 
 export const PdfExportView: React.FC<PdfExportViewProps> = ({ trainee, plan, coachProfile, onBack }) => {
   const { ref, scale } = useFitScale();
+
+  // Browsers name the saved PDF after the page title, so use the trainee's name while this view is open.
+  useEffect(() => {
+    const previous = document.title;
+    document.title = trainee.name.trim() || previous;
+    return () => {
+      document.title = previous;
+    };
+  }, [trainee.name]);
   const days = getWeekSchedule(plan);
   const withWorkout = hasWorkoutPlan(days);
 

@@ -58,8 +58,7 @@ const plainGoal = (goal: Trainee['goal']) => goalLabel(goal).replace(/[^\p{L}\p{
 
 /* ============================== 1. COVER ============================== */
 
-export const CoverPage: React.FC<PageProps> = ({ trainee, plan, coach, days }) => {
-  const cover = energyReport(trainee, plan);
+export const CoverPage: React.FC<PageProps> = ({ coach, days }) => {
   const features = [
     { icon: Flame, en: 'Custom Calories', ar: 'سعرات محسوبة لجسمك' },
     { icon: Target, en: 'Macro Targets', ar: 'بروتين · كارب · دهون' },
@@ -135,34 +134,6 @@ export const CoverPage: React.FC<PageProps> = ({ trainee, plan, coach, days }) =
           ))}
         </ul>
 
-        <div className="mt-auto rounded-2xl border border-[#9CFF00]/50 bg-[#0A0A0A]/90 overflow-hidden">
-          <div className="flex items-stretch">
-            <div className="w-1.5 bg-[#9CFF00]" />
-            <div className="flex-1 p-4 text-right">
-              <span className="block text-[12px] text-[#9CFF00] font-black">مُعد خصيصاً لـ</span>
-              <span className="block text-[38px] leading-[1.15] text-white" style={{ fontFamily: FONT_AR_DISPLAY }}>
-                {trainee.name}
-              </span>
-              <span className="block text-[13px] text-gray-200 font-bold">{plainGoal(trainee.goal)}</span>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 border-t border-white/10 text-center">
-            {[
-              { v: `${plan.targetMacros.calories}`, l: 'kcal / يوم' },
-              { v: `${trainee.weight}${trainee.targetWeight ? ` → ${trainee.targetWeight}` : ''}`, l: 'kg' },
-              { v: cover.weeksToTarget ? `${cover.weeksToTarget}` : `${round(plan.targetMacros.proteinGrams)}g`, l: cover.weeksToTarget ? 'أسبوع للهدف' : 'بروتين / يوم' }
-            ].map((x, i) => (
-              <div key={i} className={`py-2.5 ${i ? 'border-r border-white/10' : ''}`}>
-                <span dir="ltr" className="block text-[20px] leading-none text-white" style={{ fontFamily: FONT_DISPLAY }}>{x.v}</span>
-                <span className="block text-[11px] text-gray-300 font-bold mt-1">{x.l}</span>
-              </div>
-            ))}
-          </div>
-          <div dir="ltr" className="flex items-center justify-between px-4 py-2 bg-[#9CFF00] text-black font-mono text-[11px] font-black tracking-widest uppercase">
-            <span>{plan.createdAt}</span>
-            <span>{coach.brandName}</span>
-          </div>
-        </div>
       </div>
 
       <div
