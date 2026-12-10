@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Plus, Sparkles, Timer, Trash2 } from 'lucide-react';
 import type { DaySchedule, DietPlan, Exercise, Meal, Trainee } from '../../types/nutrition';
 import { goalLabel, WEEK_DAYS } from '../../constants';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -199,6 +199,24 @@ export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEdit
             onChange={e => updateActiveDay(d => ({ ...d, workoutFocus: e.target.value }))}
             placeholder="مثال: عضلات الصدر والكتف / راحة تامة..."
             className="w-full sm:w-2/3 bg-[#141414] border border-[#222222] focus:border-[#9CFF00] text-[#9CFF00] text-xs font-bold rounded-xl py-2 px-3 outline-none transition-all placeholder:text-gray-600"
+          />
+        </div>
+
+        {/* Session duration */}
+        <div className="bg-[#0D0D0D] border border-[#262626] focus-within:border-[#9CFF00] p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all">
+          <div className="flex items-center gap-2 text-xs font-bold text-white shrink-0">
+            <Timer className="w-4 h-4 text-[#9CFF00]" />
+            <span>مدة التمرين (دقيقة):</span>
+          </div>
+          <input
+            type="number"
+            min={0}
+            max={300}
+            inputMode="numeric"
+            value={activeDay?.sessionMinutes ?? ''}
+            onChange={e => updateActiveDay(d => ({ ...d, sessionMinutes: parseOptionalInt(e.target.value) }))}
+            placeholder="مثال: 60 — سيبها فاضية في يوم الراحة"
+            className="w-full sm:w-2/3 bg-[#141414] border border-[#222222] focus:border-[#9CFF00] text-white text-xs font-bold rounded-xl py-2 px-3 outline-none transition-all placeholder:text-gray-600"
           />
         </div>
       </div>

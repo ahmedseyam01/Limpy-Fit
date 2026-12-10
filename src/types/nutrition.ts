@@ -118,6 +118,8 @@ export interface DaySchedule {
   dayNameAr: string;
   dayNameEn: string;
   workoutFocus?: string;
+  /** Session length in minutes as entered by the coach. */
+  sessionMinutes?: number;
   exercises?: Exercise[];
   meals: Meal[];
 }

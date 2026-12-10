@@ -151,13 +151,17 @@ export interface SessionNumbers {
   kcal: number;
 }
 
-/** Session length: ~40 s of work per set plus its rest (90 s if not given), plus a 10-minute warm-up. */
-export function sessionNumbers(exercises: Exercise[] | undefined, weightKg: number): SessionNumbers {
-  const list = exercises ?? [];
+/**
+ * Session numbers for a day. The length is the one the coach entered; if none was entered it falls back to
+ * ~40 s of work per set plus its rest (90 s if not given), plus a 10-minute warm-up.
+ */
+export function sessionNumbers(day: Pick<DaySchedule, 'exercises' | 'sessionMinutes'>, weightKg: number): SessionNumbers {
+  const list: Exercise[] = day.exercises ?? [];
   const sets = list.reduce((a, e) => a + positive(e.sets), 0);
-  if (!sets) return { sets: 0, minutes: 0, kcal: 0 };
+  const entered = Math.round(positive(day.sessionMinutes));
+  if (!sets && !entered) return { sets: 0, minutes: 0, kcal: 0 };
   const seconds = list.reduce((a, e) => a + positive(e.sets) * (40 + (positive(e.restSeconds) || 90)), 0);
-  const minutes = Math.round(seconds / 60 + 10);
+  const minutes = entered || Math.round(seconds / 60 + 10);
   const kcal = Math.round(5 * positive(weightKg) * (minutes / 60));
   return { sets, minutes, kcal };
 }

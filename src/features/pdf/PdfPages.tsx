@@ -525,7 +525,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
   const water = hydrationOf(trainee, plan);
   const sleep = sleepOf(trainee, plan);
   const mealsPerDay = days[0]?.meals.length ?? 0;
-  const rows = days.map(d => ({ d, n: dayNumbers(d, plan), s: sessionNumbers(d.exercises, trainee.weight) }));
+  const rows = days.map(d => ({ d, n: dayNumbers(d, plan), s: sessionNumbers(d, trainee.weight) }));
   const anyEstimated = rows.some(r => !r.n.entered);
   const weekKcal = rows.reduce((a, r) => a + r.n.calories, 0);
   const weekBurn = rows.reduce((a, r) => a + r.s.kcal, 0);
@@ -538,7 +538,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
 
         <div className="grid grid-cols-7 gap-2 mt-5">
           {rows.map(({ d, s }) => {
-            const rest = !s.sets && !d.workoutFocus;
+            const rest = !s.minutes && !d.workoutFocus;
             return (
               <div
                 key={d.dayIndex}
@@ -549,9 +549,9 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
                 </span>
                 <span className="block text-[15px] font-black mt-0.5">{d.dayNameAr}</span>
                 <span className={`block text-[11px] font-bold mt-1 leading-tight min-h-[28px] ${rest ? 'text-gray-300' : 'text-black'}`}>
-                  {d.workoutFocus || (s.sets ? 'تمرين' : 'راحة')}
+                  {d.workoutFocus || (s.minutes ? 'تمرين' : 'راحة')}
                 </span>
-                {s.sets > 0 && (
+                {s.minutes > 0 && (
                   <span dir="ltr" className="block text-[10px] font-mono font-black text-black/80 mt-0.5">
                     {s.minutes}min · {s.kcal}kcal
                   </span>
@@ -735,16 +735,16 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
   const n = dayNumbers(day, plan);
   const perMeal = mealNumbers(day.meals, plan);
   const times = mealTimes(day.meals.length);
-  const s = sessionNumbers(day.exercises, trainee.weight);
-  const trainingDay = s.sets > 0 || !!day.workoutFocus;
+  const s = sessionNumbers(day, trainee.weight);
+  const trainingDay = s.minutes > 0 || !!day.workoutFocus;
   const water = round1(hydrationOf(trainee, plan) + (trainingDay ? 0.5 : 0));
   const quote = DAY_QUOTES[day.dayIndex % DAY_QUOTES.length];
-  const training = day.workoutFocus || (s.sets ? `${day.exercises!.length} تمارين` : '');
+  const training = day.workoutFocus || (day.exercises?.length ? `${day.exercises.length} تمارين` : s.minutes ? `${s.minutes} دقيقة` : '');
   const proteinPerMeal = day.meals.length ? Math.round(n.protein / day.meals.length) : 0;
 
   const summary = [
     { icon: Droplets, l: 'مياه اليوم', v: `${water} L` },
-    ...(s.sets
+    ...(s.minutes
       ? [
           { icon: Timer, l: 'مدة التمرين', v: `${s.minutes} min` },
           { icon: Flame, l: 'حرق التمرين', v: `${s.kcal} kcal` }
@@ -845,12 +845,12 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
 /* ============================== 6. WORKOUT ============================== */
 
 export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, total }) => {
-  const sessions = days.map(d => sessionNumbers(d.exercises, trainee.weight));
-  const trainingDays = sessions.filter(s => s.sets).length;
+  const sessions = days.map(d => sessionNumbers(d, trainee.weight));
+  const trainingDays = sessions.filter(s => s.minutes).length;
   const weekSets = sessions.reduce((a, s) => a + s.sets, 0);
   const weekMinutes = sessions.reduce((a, s) => a + s.minutes, 0);
   const weekBurn = sessions.reduce((a, s) => a + s.kcal, 0);
-  const restDays = days.filter(d => !d.exercises?.length);
+  const restDays = days.filter((d, i) => !d.exercises?.length && !sessions[i].minutes);
   return (
     <Sheet>
       <GrungeBg glow="bottom" />
@@ -883,7 +883,20 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
           {days.map((d, di) => {
             const ex = d.exercises ?? [];
             const s = sessions[di];
-            if (!ex.length) return null;
+            if (!ex.length) {
+              if (!s.minutes) return null;
+              return (
+                <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-[#9CFF00]/40 px-4 py-3 flex items-center gap-3">
+                  <IconTile icon={Timer} size={40} solid />
+                  <div>
+                    <span className="block text-[15px] font-black text-white">{d.dayNameAr} — {d.workoutFocus || 'تمرين'}</span>
+                    <span dir="ltr" className="block text-right text-[12px] font-mono font-black text-[#9CFF00]">
+                      {s.minutes} min · {s.kcal} kcal
+                    </span>
+                  </div>
+                </div>
+              );
+            }
             return (
               <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-white/10 overflow-hidden">
                 <div className="bg-[#9CFF00] text-black px-4 py-1.5">
