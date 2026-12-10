@@ -6,9 +6,7 @@ import { ACTIVITY_OPTIONS, CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD, G
 import { copyToClipboard, normalizePhone } from '../../utils/trainee';
 import { todayIso } from '../../utils/date';
 
-// Not editable in the form yet; kept on the record for future use.
-const DEFAULT_TARGET_WEIGHT = 72;
-const DEFAULT_WORKOUT_DAYS = 5;
+const DEFAULT_WORKOUT_DAYS = 4;
 
 const DEFAULTS = { age: 25, height: 175, weight: 80, gender: 'male', goal: 'fat_loss', activityLevel: 'heavy' } as const;
 
@@ -66,6 +64,12 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
   const [goal, setGoal] = useState<Goal>(DEFAULTS.goal);
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(DEFAULTS.activityLevel);
   const [notes, setNotes] = useState('');
+  const [targetWeight, setTargetWeight] = useState<number | ''>('');
+  const [workoutDays, setWorkoutDays] = useState<number | ''>(DEFAULT_WORKOUT_DAYS);
+  const [bodyFat, setBodyFat] = useState<number | ''>('');
+  const [waistCm, setWaistCm] = useState<number | ''>('');
+  const [neckCm, setNeckCm] = useState<number | ''>('');
+  const [hipCm, setHipCm] = useState<number | ''>('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -85,6 +89,12 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     setGoal(trainee?.goal ?? DEFAULTS.goal);
     setActivityLevel(trainee?.activityLevel ?? DEFAULTS.activityLevel);
     setNotes(trainee?.notes ?? '');
+    setTargetWeight(trainee?.targetWeight ?? '');
+    setWorkoutDays(trainee?.workoutDays ?? DEFAULT_WORKOUT_DAYS);
+    setBodyFat(trainee?.bodyFatPercentage ?? '');
+    setWaistCm(trainee?.waistCm ?? '');
+    setNeckCm(trainee?.neckCm ?? '');
+    setHipCm(trainee?.hipCm ?? '');
     setEmail(trainee?.email ?? '');
     setPassword(trainee?.password ?? '');
     setIsManualEmail(!!trainee);
@@ -152,10 +162,14 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
     gender,
     height: Number(height),
     weight: Number(weight),
-    targetWeight: DEFAULT_TARGET_WEIGHT,
+    targetWeight: Number(targetWeight) || undefined,
     goal,
     activityLevel,
-    workoutDays: DEFAULT_WORKOUT_DAYS,
+    workoutDays: Math.min(7, Number(workoutDays) || 0),
+    bodyFatPercentage: Number(bodyFat) || undefined,
+    waistCm: Number(waistCm) || undefined,
+    neckCm: Number(neckCm) || undefined,
+    hipCm: gender === 'female' ? Number(hipCm) || undefined : undefined,
     notes,
     createdAt: todayIso(),
     progressLogs: []
@@ -186,8 +200,6 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
           ...tempTrainee,
           id: trainee.id,
           createdAt: trainee.createdAt,
-          targetWeight: trainee.targetWeight,
-          workoutDays: trainee.workoutDays,
           progressLogs: trainee.progressLogs,
           email: finalEmail,
           password: finalPassword
@@ -382,6 +394,40 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold text-[#9CFF00]"
               />
             </div>
+          </div>
+
+          {/* Section 2.5: Goal weight, training days & optional body measurements (used in the PDF report) */}
+          <div className="bg-[#0A0A0A] border border-[#262626] rounded-2xl p-3 sm:p-4 space-y-3">
+            <span className="text-xs font-bold text-[#9CFF00] block">قياسات إضافية لتقرير الـ PDF</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {([
+                ['الوزن المستهدف (كجم)', targetWeight, setTargetWeight, '30', '250'],
+                ['أيام التمرين في الأسبوع', workoutDays, setWorkoutDays, '0', '7'],
+                ['نسبة الدهون % (لو متقاسة)', bodyFat, setBodyFat, '3', '70'],
+                ['محيط الوسط (سم)', waistCm, setWaistCm, '40', '200'],
+                ['محيط الرقبة (سم)', neckCm, setNeckCm, '20', '70'],
+                ...(gender === 'female' ? [['محيط الأرداف (سم)', hipCm, setHipCm, '50', '200'] as const] : [])
+              ] as const).map(([label, value, setter, min, max]) => (
+                <div key={label}>
+                  <label className="block text-[11px] font-bold text-gray-400 mb-1">{label}</label>
+                  <input
+                    type="number"
+                    min={min}
+                    max={max}
+                    step="any"
+                    inputMode="decimal"
+                    value={value}
+                    placeholder="—"
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setter(toNumberOrEmpty(e.target.value))}
+                    className="w-full bg-[#141414] border border-[#262626] focus:border-[#9CFF00] text-white rounded-xl py-2 px-3 text-xs outline-none text-center font-bold"
+                  />
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-gray-500 leading-relaxed">
+              لو نسبة الدهون مش متقاسة، التقرير بيحسبها من مقاسات الوسط والرقبة{gender === 'female' ? ' والأرداف' : ''} (معادلة U.S. Navy)، ولو مفيش مقاسات بيقدّرها من الطول والوزن والسن.
+            </p>
           </div>
 
           {/* Section 3: Goal & Activity */}

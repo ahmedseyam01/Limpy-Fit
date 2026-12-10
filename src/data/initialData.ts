@@ -1,7 +1,7 @@
 import type { CoachProfile, Trainee } from '../types/nutrition';
 
 export const DEFAULT_COACH_PROFILE: CoachProfile = {
-  name: "Coach LIMBY",
+  name: "Coach Ahmed",
   title: "Head Fitness & Sports Nutrition Specialist",
   brandName: "LIMBY FIT",
   slogan: "FUEL YOUR PROGRESS",

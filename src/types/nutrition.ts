@@ -18,6 +18,11 @@ export interface Trainee {
   activityLevel: ActivityLevel;
   workoutDays: number;
   bodyFatPercentage?: number;
+  /** Tape measurements (cm) used for the U.S. Navy body-fat estimate when no body-fat % is entered. */
+  waistCm?: number;
+  neckCm?: number;
+  /** Needed for women only. */
+  hipCm?: number;
   notes?: string;
   createdAt: string;
   activePlanId?: string;

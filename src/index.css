@@ -141,6 +141,15 @@ input[type='tel'] {
     page-break-after: auto;
   }
 
+  /* Blurred shadows and filters print as heavy bitmaps that make the PDF slow to scroll. */
+  .pdf-doc *,
+  .pdf-doc *::before,
+  .pdf-doc *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+
   .pdf-avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;

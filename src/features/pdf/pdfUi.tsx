@@ -30,10 +30,6 @@ export const GrungeBg: React.FC<{ glow?: 'top' | 'bottom' | 'none' }> = ({ glow 
       className="absolute inset-0"
       style={{ background: 'radial-gradient(120% 70% at 50% 0%, #161a10 0%, #0b0b0b 55%, #070707 100%)' }}
     />
-    <div
-      className="absolute inset-0 opacity-[0.05]"
-      style={{ backgroundImage: 'repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 14px)' }}
-    />
     {glow !== 'none' && (
       <div
         className={`absolute ${glow === 'top' ? '-top-40' : '-bottom-40'} -left-24 w-[520px] h-[520px] rounded-full`}

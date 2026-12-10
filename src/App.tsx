@@ -6,6 +6,7 @@ import type { Session } from './lib/api';
 import { useAuth } from './hooks/useAuth';
 import { useAppData } from './hooks/useAppData';
 import { createDefaultPlan, findPlanForTrainee } from './utils/plan';
+import { recommendedSleep, recommendedWaterLiters } from './utils/bodyMetrics';
 import { computeTraineeNutritionStats } from './utils/calculator';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -173,7 +174,13 @@ function AdminApp({ data, onLogout }: { data: AppData; onLogout: () => void }) {
       data.addTrainee(trainee);
       // Start the plan with the targets calculated in the form (not generic defaults).
       const { macros } = computeTraineeNutritionStats(trainee);
-      data.savePlan({ ...createDefaultPlan(trainee.id, trainee.name), targetMacros: macros, actualMacros: { ...macros } });
+      data.savePlan({
+        ...createDefaultPlan(trainee.id, trainee.name),
+        targetMacros: macros,
+        actualMacros: { ...macros },
+        hydrationLiters: recommendedWaterLiters(trainee.weight),
+        sleepHours: recommendedSleep(trainee.age)[0] + 1
+      });
       openTrainee(trainee.id, 'plan');
     }
     setTraineeForm(null);

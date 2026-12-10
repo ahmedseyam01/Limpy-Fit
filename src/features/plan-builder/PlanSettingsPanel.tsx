@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Settings2, Sparkles } from 'lucide-react';
 import type { DietPlan, MacroTargets, Trainee } from '../../types/nutrition';
 import { computeTraineeNutritionStats } from '../../utils/calculator';
+import { recommendedSleep, recommendedWaterLiters } from '../../utils/bodyMetrics';
 
 interface PlanSettingsPanelProps {
   trainee: Trainee;
@@ -35,7 +36,11 @@ export function PlanSettingsPanel({ trainee, plan, onSavePlan }: PlanSettingsPan
 
   const recalculate = () => {
     const { macros } = computeTraineeNutritionStats(trainee);
-    save({ targetMacros: macros });
+    save({
+      targetMacros: macros,
+      hydrationLiters: recommendedWaterLiters(trainee.weight),
+      sleepHours: recommendedSleep(trainee.age)[0] + 1
+    });
   };
 
   return (
@@ -70,7 +75,7 @@ export function PlanSettingsPanel({ trainee, plan, onSavePlan }: PlanSettingsPan
                 className="text-[11px] bg-[#9CFF00]/10 hover:bg-[#9CFF00]/20 border border-[#9CFF00]/30 text-[#9CFF00] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
-                احسبها من بيانات المتدرب
+                احسب الأهداف والمية والنوم من بيانات المتدرب
               </button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
