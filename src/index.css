@@ -76,10 +76,24 @@ input[type='tel'] {
   }
 }
 
+/* ---------- PDF export: fixed A4 sheets ---------- */
+.pdf-sheet {
+  width: 793px;
+  min-height: 1122px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.pdf-sheet-fixed {
+  height: 1122px;
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0 !important;
+    margin: 0;
   }
 
   html, body, #root {
@@ -90,42 +104,45 @@ input[type='tel'] {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-scheme: dark !important;
-    width: 100% !important;
-    height: 100% !important;
   }
 
   .no-print {
     display: none !important;
   }
 
-  .print-page {
-    background-color: #0A0A0A !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    border: none !important;
-    box-shadow: none !important;
+  /* Print only the document, pinned to the top-left of the first page whatever wraps it. */
+  body * {
+    visibility: hidden;
   }
 
-  .pdf-page-break {
-    page-break-after: always !important;
-    break-after: page !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    margin: 0 !important;
-    margin-top: 50px !important;
-    padding: 24px !important;
-    padding-top: 40px !important;
-    background-color: #0A0A0A !important;
-    box-sizing: border-box !important;
-    height: auto !important;
-    min-height: 0 !important;
-    width: 100% !important;
+  .pdf-doc,
+  .pdf-doc * {
+    visibility: visible;
   }
-}
 
-.pdf-page-break {
-  page-break-after: always;
-  break-after: page;
+  .pdf-doc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    zoom: 1 !important;
+    gap: 0 !important;
+    display: block !important;
+  }
+
+  .pdf-sheet {
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pdf-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .pdf-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
