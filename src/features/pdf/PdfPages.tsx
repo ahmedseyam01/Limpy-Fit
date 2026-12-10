@@ -86,7 +86,7 @@ export const CoverPage: React.FC<PageProps> = ({ coach, days }) => {
       {/* Vertical hand-written slogan */}
       <div
         dir="ltr"
-        className="absolute left-6 bottom-32 origin-bottom-left -rotate-90 text-[20px] text-[#9CFF00]/80 whitespace-nowrap"
+        className="absolute left-6 bottom-32 origin-bottom-left -rotate-90 text-[20px] text-[#7dcc00] whitespace-nowrap"
         style={{ fontFamily: FONT_HAND }}
       >
         Better food · Bigger results
@@ -107,7 +107,7 @@ export const CoverPage: React.FC<PageProps> = ({ coach, days }) => {
             Nutrition
           </div>
           <div className="relative inline-block" style={{ transform: 'skewY(-6deg)' }}>
-            <BrushStroke className="absolute -left-6 -right-4 top-8 h-[70px] w-[calc(100%+40px)] opacity-90" />
+            <BrushStroke className="absolute -left-6 -right-4 top-8 h-[70px] w-[calc(100%+40px)]" />
             <span
               className="relative block text-[150px] leading-[0.95] italic uppercase text-white"
               style={{ fontFamily: FONT_DISPLAY, textShadow: '0 6px 30px rgba(0,0,0,0.6)' }}
@@ -138,7 +138,7 @@ export const CoverPage: React.FC<PageProps> = ({ coach, days }) => {
 
       <div
         dir="ltr"
-        className="absolute bottom-10 left-12 text-[13px] font-mono tracking-[0.45em] uppercase text-white/70"
+        className="absolute bottom-10 left-12 text-[13px] font-mono tracking-[0.45em] uppercase text-[#b3b3b3]"
       >
         Discipline <span className="text-[#9CFF00]">builds</span> freedom
       </div>
@@ -180,7 +180,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
         <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/70 via-transparent to-[#0A0A0A]" />
       </div>
 
-      <div dir="ltr" className="absolute top-9 inset-x-12 flex items-center justify-between font-mono text-[11px] tracking-[0.35em] uppercase text-white/80">
+      <div dir="ltr" className="absolute top-9 inset-x-12 flex items-center justify-between font-mono text-[11px] tracking-[0.35em] uppercase text-[#cccccc]">
         <span>Online coaching</span>
         <span className="text-[#9CFF00]">Nutrition · Training · Results</span>
       </div>
@@ -199,7 +199,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
 
       <div className="absolute inset-x-12 top-[615px] bottom-[60px] flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-white/10 bg-[#111]/90 p-5">
+        <div className="rounded-2xl border border-[#2a2a2a] bg-[#111] p-5">
           <h3 dir="ltr" className="text-right text-[18px] italic uppercase text-[#9CFF00] mb-3" style={{ fontFamily: FONT_DISPLAY }}>
             My results journey
           </h3>
@@ -214,7 +214,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#111]/90 p-5">
+        <div className="rounded-2xl border border-[#2a2a2a] bg-[#111] p-5">
           <h3 dir="ltr" className="text-right text-[18px] italic uppercase text-[#9CFF00] mb-3" style={{ fontFamily: FONT_DISPLAY }}>
             Your plan in numbers
           </h3>
@@ -225,10 +225,10 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
               { v: round(m.carbsGrams), u: 'g', l: 'كارب' },
               { v: round(m.fatsGrams), u: 'g', l: 'دهون' }
             ].map(t => (
-              <div key={t.l} className={`rounded-xl px-3 py-2.5 text-center ${t.hi ? 'bg-[#9CFF00] text-black' : 'bg-black/60 border border-[#9CFF00]/25'}`}>
+              <div key={t.l} className={`rounded-xl px-3 py-2.5 text-center ${t.hi ? 'bg-[#9CFF00] text-black' : 'bg-[#080808] border border-[#31490a]'}`}>
                 <span dir="ltr" className={`flex items-baseline justify-center gap-1 leading-none ${t.hi ? '' : 'text-white'}`}>
                   <span className="text-[26px]" style={{ fontFamily: FONT_DISPLAY }}>{t.v}</span>
-                  <span className={`text-[13px] font-black ${t.hi ? 'text-black/80' : 'text-[#9CFF00]'}`}>{t.u}</span>
+                  <span className={`text-[13px] font-black ${t.hi ? 'text-[#1f3300]' : 'text-[#9CFF00]'}`}>{t.u}</span>
                 </span>
                 <span className={`block text-[12px] font-black mt-1.5 ${t.hi ? 'text-black' : 'text-gray-200'}`}>{t.l}</span>
               </div>
@@ -237,7 +237,7 @@ export const WelcomePage: React.FC<PageProps> = ({ trainee, plan, coach, days, p
         </div>
 
       </div>
-        <div className="relative rounded-2xl border border-[#9CFF00]/30 bg-gradient-to-l from-[#9CFF00]/10 to-transparent px-5 py-4 pr-14">
+        <div className="relative rounded-2xl border border-[#385609] bg-gradient-to-l from-[#202a10] to-transparent px-5 py-4 pr-14">
           <Quote className="absolute right-4 top-4 w-7 h-7 text-[#9CFF00]" />
           <p className="text-[13px] leading-relaxed text-gray-200 font-semibold">
             {plan.coachNotes || 'النظام ده معمول مخصوص ليك على حسب جسمك وهدفك. التزامك هو اللي هيفرق — وأنا معاك خطوة بخطوة.'}
@@ -321,7 +321,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
 
         <div className="grid grid-cols-4 gap-3 mt-5">
           {stats.map(s => (
-            <div key={s.l} className="rounded-2xl bg-[#121212] border border-white/10 p-3 flex items-center gap-3">
+            <div key={s.l} className="rounded-2xl bg-[#121212] border border-[#2a2a2a] p-3 flex items-center gap-3">
               <IconTile icon={s.icon} size={34} />
               <div className="text-right">
                 <span className="block text-[11px] text-gray-300 font-bold">{s.l}</span>
@@ -335,7 +335,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
         </div>
 
         {/* BMI */}
-        <div className="mt-4 rounded-2xl bg-[#121212] border border-white/10 p-4">
+        <div className="mt-4 rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4">
           <div className="flex items-center justify-between">
             <div className="text-right">
               <h3 className="text-[15px] font-black text-white">
@@ -387,7 +387,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
 
         <div className="mt-4 grid grid-cols-5 gap-4">
           {/* Energy */}
-          <div className="col-span-3 rounded-2xl bg-[#121212] border border-white/10 p-4">
+          <div className="col-span-3 rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2">
               <Flame className="w-4 h-4 text-[#9CFF00]" /> معادلة الطاقة اليومية
             </h3>
@@ -406,14 +406,14 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
                       {r.v} kcal
                     </span>
                   </div>
-                  <div className="mt-1 h-2.5 rounded-full bg-black/60 overflow-hidden">
+                  <div className="mt-1 h-2.5 rounded-full bg-[#080808] overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${(r.v / energyMax) * 100}%`, background: r.c }} />
                   </div>
                 </div>
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
-              <div className="rounded-xl bg-black/50 border border-white/10 px-3 py-2">
+              <div className="rounded-xl bg-[#0a0a0a] border border-[#2a2a2a] px-3 py-2">
                 <span className="block text-gray-300 font-bold">
                   {e.balance < 0 ? 'عجز يومي' : e.balance > 0 ? 'فائض يومي' : 'تثبيت'}
                 </span>
@@ -423,7 +423,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
                   {e.balancePercent}%
                 </b>
               </div>
-              <div className="rounded-xl bg-black/50 border border-white/10 px-3 py-2">
+              <div className="rounded-xl bg-[#0a0a0a] border border-[#2a2a2a] px-3 py-2">
                 <span className="block text-gray-300 font-bold">التغيّر المتوقع أسبوعياً</span>
                 <b dir="ltr" className="block font-mono text-[#9CFF00] text-[14px]">
                   {e.weeklyChangeKg > 0 ? '+' : ''}
@@ -434,7 +434,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
           </div>
 
           {/* Body composition */}
-          <div className="col-span-2 rounded-2xl bg-[#121212] border border-white/10 p-4 flex flex-col">
+          <div className="col-span-2 rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4 flex flex-col">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2">
               <HeartPulse className="w-4 h-4 text-[#9CFF00]" /> تكوين الجسم
             </h3>
@@ -446,7 +446,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
                 { l: 'الكتلة الصافية', v: `${body.leanMassKg} kg`, c: '#9CFF00' },
                 { l: 'مؤشر العضل FFMI', v: `${body.ffmi}`, c: '#60A5FA' }
               ].map(r => (
-                <div key={r.l} className="flex items-center justify-between rounded-xl bg-black/50 px-3 py-2">
+                <div key={r.l} className="flex items-center justify-between rounded-xl bg-[#0a0a0a] px-3 py-2">
                   <span className="text-[12px] text-gray-200 font-bold">{r.l}</span>
                   <span dir="ltr" className="text-[19px] leading-none" style={{ fontFamily: FONT_DISPLAY, color: r.c }}>
                     {r.v}
@@ -458,7 +458,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
         </div>
 
         {/* Macros */}
-        <div className="mt-4 rounded-2xl bg-[#121212] border border-[#9CFF00]/25 p-4 flex items-center gap-7">
+        <div className="mt-4 rounded-2xl bg-[#121212] border border-[#31490a] p-4 flex items-center gap-7">
           <MacroDonut protein={m.proteinGrams} carbs={m.carbsGrams} fats={m.fatsGrams} calories={m.calories} size={170} />
           <div className="flex-1 space-y-2.5">
             <h3 className="text-[15px] font-black text-white">توزيع الماكروز اليومي</h3>
@@ -466,7 +466,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
               <div key={r.en} className="flex items-center gap-3">
                 <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: r.c }} />
                 <span className="text-[13px] font-bold text-white w-24">{r.l}</span>
-                <div className="flex-1 h-2 rounded-full bg-black/60 overflow-hidden">
+                <div className="flex-1 h-2 rounded-full bg-[#080808] overflow-hidden">
                   <div className="h-full rounded-full" style={{ width: `${((r.g * r.k) / macroKcal) * 100}%`, background: r.c }} />
                 </div>
                 <span dir="ltr" className="w-40 text-left font-mono text-[12px] text-gray-200">
@@ -481,7 +481,7 @@ export const AnalysisPage: React.FC<PageProps> = ({ trainee, plan, coach, page, 
                 { icon: BedDouble, c: 'text-violet-400', l: 'نوم', v: `${sleep} h`, d: `${sleepMin}–${sleepMax}h` },
                 { icon: Salad, c: 'text-emerald-400', l: 'ألياف', v: `${fiberGrams(m.calories)} g`, d: '14g/1000kcal' }
               ].map(x => (
-                <div key={x.l} className="rounded-xl bg-black/50 px-3 py-1.5 flex items-center gap-2 text-[12px]">
+                <div key={x.l} className="rounded-xl bg-[#0a0a0a] px-3 py-1.5 flex items-center gap-2 text-[12px]">
                   <x.icon className={`w-4 h-4 ${x.c} shrink-0`} />
                   <span className="text-gray-200 font-bold">{x.l}</span>
                   <span dir="ltr" className="mr-auto text-right leading-tight">
@@ -524,9 +524,9 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
             return (
               <div
                 key={d.dayIndex}
-                className={`rounded-2xl p-2.5 text-center border ${rest ? 'bg-[#121212] border-white/10' : 'bg-[#9CFF00] border-[#9CFF00] text-black'}`}
+                className={`rounded-2xl p-2.5 text-center border ${rest ? 'bg-[#121212] border-[#2a2a2a]' : 'bg-[#9CFF00] border-[#9CFF00] text-black'}`}
               >
-                <span dir="ltr" className={`block text-[11px] font-mono tracking-widest ${rest ? 'text-gray-400' : 'text-black/80'}`}>
+                <span dir="ltr" className={`block text-[11px] font-mono tracking-widest ${rest ? 'text-gray-400' : 'text-[#1f3300]'}`}>
                   DAY {d.dayIndex + 1}
                 </span>
                 <span className="block text-[15px] font-black mt-0.5">{d.dayNameAr}</span>
@@ -534,7 +534,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
                   {d.workoutFocus || (s.minutes ? 'تمرين' : 'راحة')}
                 </span>
                 {s.minutes > 0 && (
-                  <span dir="ltr" className="block text-[10px] font-mono font-black text-black/80 mt-0.5">
+                  <span dir="ltr" className="block text-[10px] font-mono font-black text-[#1f3300] mt-0.5">
                     {s.minutes}min · {s.kcal}kcal
                   </span>
                 )}
@@ -543,7 +543,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
           })}
         </div>
 
-        <div className="mt-5 rounded-2xl bg-[#121212] border border-white/10 p-4">
+        <div className="mt-5 rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2">
               <Flame className="w-4 h-4 text-[#9CFF00]" /> سعرات وماكروز كل يوم
@@ -558,12 +558,12 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
               return (
                 <div key={d.dayIndex} className="flex items-center gap-3 text-[12px]">
                   <span className="w-16 font-black text-white">{d.dayNameAr}</span>
-                  <div className="relative flex-1 h-5 rounded-lg bg-black/60 overflow-hidden">
+                  <div className="relative flex-1 h-5 rounded-lg bg-[#080808] overflow-hidden">
                     <div
-                      className={`h-full rounded-lg ${n.entered ? 'bg-gradient-to-l from-[#9CFF00] to-[#4d7f00]' : 'bg-[#9CFF00]/35'}`}
+                      className={`h-full rounded-lg ${n.entered ? 'bg-gradient-to-l from-[#9CFF00] to-[#4d7f00]' : 'bg-[#3c5e05]'}`}
                       style={{ width: `${(pct / 110) * 100}%` }}
                     />
-                    <div className="absolute top-0 bottom-0 w-0.5 bg-white/70" style={{ insetInlineStart: `${(100 / 110) * 100}%` }} />
+                    <div className="absolute top-0 bottom-0 w-0.5 bg-[#b5b5b5]" style={{ insetInlineStart: `${(100 / 110) * 100}%` }} />
                   </div>
                   <span dir="ltr" className="w-48 text-left font-mono text-[12px] text-gray-300">
                     <b className="text-white">{n.calories}</b> kcal · P{round(n.protein)} C{round(n.carbs)} F{round(n.fats)}
@@ -572,16 +572,16 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
               );
             })}
           </div>
-          <div className="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-[12px]">
-            <div className="rounded-xl bg-black/50 px-3 py-2">
+          <div className="mt-3 pt-3 border-t border-[#2a2a2a] grid grid-cols-3 gap-2 text-[12px]">
+            <div className="rounded-xl bg-[#0a0a0a] px-3 py-2">
               <span className="block text-gray-300 font-bold">سعرات الأسبوع</span>
               <b dir="ltr" className="block font-mono text-white text-[14px]">{weekKcal.toLocaleString('en-US')} kcal</b>
             </div>
-            <div className="rounded-xl bg-black/50 px-3 py-2">
+            <div className="rounded-xl bg-[#0a0a0a] px-3 py-2">
               <span className="block text-gray-300 font-bold">حرق التمرين (تقديري)</span>
               <b dir="ltr" className="block font-mono text-[#9CFF00] text-[14px]">{weekBurn.toLocaleString('en-US')} kcal</b>
             </div>
-            <div className="rounded-xl bg-black/50 px-3 py-2">
+            <div className="rounded-xl bg-[#0a0a0a] px-3 py-2">
               <span className="block text-gray-300 font-bold">متوسط اليوم</span>
               <b dir="ltr" className="block font-mono text-white text-[14px]">{Math.round(weekKcal / (rows.length || 1))} kcal</b>
             </div>
@@ -594,7 +594,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#121212] border border-white/10 p-4">
+          <div className="rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2 mb-3">
               <Pill className="w-4 h-4 text-[#9CFF00]" /> المكملات الغذائية
             </h3>
@@ -612,7 +612,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
             )}
           </div>
 
-          <div className="rounded-2xl bg-[#121212] border border-white/10 p-4">
+          <div className="rounded-2xl bg-[#121212] border border-[#2a2a2a] p-4">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2 mb-3">
               <ClipboardCheck className="w-4 h-4 text-[#9CFF00]" /> أرقامك اليومية
             </h3>
@@ -640,7 +640,7 @@ export const WeekOverviewPage: React.FC<PageProps> = ({ trainee, plan, coach, da
 /* ============================== 5. DAY PAGES ============================== */
 
 const MacroChip: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <span className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-bold bg-black/60 border border-white/10 text-gray-100">
+  <span className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-bold bg-[#080808] border border-[#2a2a2a] text-gray-100">
     <span dir="ltr" className="font-mono font-black">{value}</span>
     <span className="text-gray-300">{label}</span>
   </span>
@@ -650,7 +650,7 @@ const MealCard: React.FC<{ meal: Meal; index: number; numbers: MealNumbers; time
   const Icon = MEAL_ICONS[meal.type] ?? UtensilsCrossed;
   const items = meal.items.filter(i => i.foodNameAr?.trim());
   return (
-    <div className="pdf-avoid-break relative rounded-2xl bg-[#121212] border border-white/10 overflow-hidden">
+    <div className="pdf-avoid-break relative rounded-2xl bg-[#121212] border border-[#2a2a2a] overflow-hidden">
       <div className="absolute inset-y-0 right-0 w-1.5 bg-[#9CFF00]" />
       <div className="relative px-4 py-3 pr-6">
         <div className="flex items-center justify-between gap-3">
@@ -670,7 +670,7 @@ const MealCard: React.FC<{ meal: Meal; index: number; numbers: MealNumbers; time
             <MacroChip label="كارب" value={`${round(numbers.carbs)}g`} />
             <MacroChip label="دهون" value={`${round(numbers.fats)}g`} />
             <span dir="ltr" className="text-[22px] leading-none text-[#9CFF00] mr-1 whitespace-nowrap" style={{ fontFamily: FONT_DISPLAY }}>
-              {!numbers.entered && <span className="text-[14px] text-[#9CFF00]/70">≈</span>}
+              {!numbers.entered && <span className="text-[14px] text-[#6db300]">≈</span>}
               {numbers.calories}
               <span className="text-[12px] font-black text-gray-200 ml-1">kcal</span>
             </span>
@@ -696,7 +696,7 @@ const MealCard: React.FC<{ meal: Meal; index: number; numbers: MealNumbers; time
         </ul>
 
         {meal.notes?.trim() && (
-          <p className="mt-2 text-[12px] text-amber-300 font-semibold border-t border-white/5 pt-2">💡 {meal.notes}</p>
+          <p className="mt-2 text-[12px] text-amber-300 font-semibold border-t border-[#1c1c1c] pt-2">💡 {meal.notes}</p>
         )}
       </div>
     </div>
@@ -757,7 +757,7 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
               </h2>
             </div>
           </div>
-          <div className={`rounded-2xl px-4 py-2.5 text-right border ${training ? 'bg-[#9CFF00]/10 border-[#9CFF00]/40' : 'bg-[#121212] border-white/10'}`}>
+          <div className={`rounded-2xl px-4 py-2.5 text-right border ${training ? 'bg-[#1f2a10] border-[#466e08]' : 'bg-[#121212] border-[#2a2a2a]'}`}>
             <span className="flex items-center gap-1.5 text-[11px] font-mono tracking-widest text-gray-300 uppercase">
               <Dumbbell className="w-3.5 h-3.5 text-[#9CFF00]" /> Training
             </span>
@@ -772,7 +772,7 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
             { l: 'كارب', v: `${round(n.carbs)}`, u: 'g' },
             { l: 'دهون', v: `${round(n.fats)}`, u: 'g' }
           ].map(x => (
-            <div key={x.l} className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 ${x.hi ? 'bg-[#9CFF00] text-black' : 'bg-[#121212] border border-white/10'}`}>
+            <div key={x.l} className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 ${x.hi ? 'bg-[#9CFF00] text-black' : 'bg-[#121212] border border-[#2a2a2a]'}`}>
               <span className={`text-[12px] font-black whitespace-nowrap ${x.hi ? "text-black" : "text-gray-200"}`}>{x.l}</span>
               <span dir="ltr" className="text-[22px] leading-none" style={{ fontFamily: FONT_DISPLAY }}>
                 {x.v}
@@ -791,7 +791,7 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
         {/* Day summary + coach banner */}
         <div className="pdf-avoid-break mt-4 grid grid-cols-4 gap-3">
           {summary.map(x => (
-            <div key={x.l} className="rounded-xl bg-[#121212] border border-white/10 px-3 py-2 flex items-center gap-2.5">
+            <div key={x.l} className="rounded-xl bg-[#121212] border border-[#2a2a2a] px-3 py-2 flex items-center gap-2.5">
               <IconTile icon={x.icon} size={32} />
               <div>
                 <span className="block text-[11px] text-gray-300 font-bold">{x.l}</span>
@@ -801,7 +801,7 @@ export const DayPage: React.FC<PageProps & { day: DaySchedule }> = ({ day, train
           ))}
         </div>
 
-        <div className="pdf-avoid-break mt-4 relative rounded-2xl overflow-hidden border border-[#9CFF00]/40 border-r-[6px] border-r-[#9CFF00] h-[168px] bg-[#111111]">
+        <div className="pdf-avoid-break mt-4 relative rounded-2xl overflow-hidden border border-[#466e08] border-r-[6px] border-r-[#9CFF00] h-[168px] bg-[#111111]">
           {/* Coach photo, cut with a slanted edge */}
           <div className="absolute left-0 top-0 h-full w-[38%] overflow-hidden">
             <img
@@ -867,7 +867,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
             { icon: Timer, l: 'وقت التمرين', v: `${Math.round((weekMinutes / 60) * 10) / 10} h` },
             { icon: Flame, l: 'حرق أسبوعي ≈', v: `${weekBurn.toLocaleString('en-US')} kcal` }
           ].map(x => (
-            <div key={x.l} className="rounded-xl bg-[#121212] border border-white/10 px-3 py-2 flex items-center gap-2.5">
+            <div key={x.l} className="rounded-xl bg-[#121212] border border-[#2a2a2a] px-3 py-2 flex items-center gap-2.5">
               <IconTile icon={x.icon} size={32} />
               <div>
                 <span className="block text-[11px] text-gray-300 font-bold">{x.l}</span>
@@ -884,7 +884,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
             if (!ex.length) {
               if (!s.minutes) return null;
               return (
-                <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-[#9CFF00]/40 px-4 py-3 flex items-center gap-3">
+                <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-[#466e08] px-4 py-3 flex items-center gap-3">
                   <IconTile icon={Timer} size={40} solid />
                   <div>
                     <span className="block text-[15px] font-black text-white">{d.dayNameAr} — {d.workoutFocus || 'تمرين'}</span>
@@ -896,14 +896,14 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
               );
             }
             return (
-              <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-white/10 overflow-hidden">
+              <div key={d.dayIndex} className="pdf-avoid-break rounded-2xl bg-[#121212] border border-[#2a2a2a] overflow-hidden">
                 <div className="bg-[#9CFF00] text-black px-4 py-1.5">
                   <span className="block text-[15px] font-black leading-tight">{d.dayNameAr} — {d.workoutFocus || 'تمرين'}</span>
-                  <span dir="ltr" className="block text-right text-[11px] font-mono font-black text-black/80">
+                  <span dir="ltr" className="block text-right text-[11px] font-mono font-black text-[#1f3300]">
                     {s.sets} sets · {s.minutes} min · {s.kcal} kcal · {INTENSITY_MET[d.intensity ?? 'moderate']} MET
                   </span>
                 </div>
-                <ul className="divide-y divide-white/5">
+                <ul className="divide-y divide-[#1c1c1c]">
                   {ex.map((e, i) => (
                     <li key={e.id || i} className="flex items-center gap-3 px-4 py-[5px] text-[12px]">
                       <span dir="ltr" className="w-6 text-[11px] font-mono text-gray-400">{String(i + 1).padStart(2, '0')}</span>
@@ -929,7 +929,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
         </div>
 
         {restDays.length > 0 && (
-          <div className="pdf-avoid-break mt-3 rounded-2xl bg-[#121212] border border-dashed border-white/20 px-4 py-2.5 flex items-center gap-3">
+          <div className="pdf-avoid-break mt-3 rounded-2xl bg-[#121212] border border-dashed border-[#3a3a3a] px-4 py-2.5 flex items-center gap-3">
             <IconTile icon={BedDouble} size={34} />
             <span className="text-[14px] font-black text-white">أيام الراحة والاستشفاء:</span>
             <span className="text-[14px] font-bold text-gray-200">
@@ -938,7 +938,7 @@ export const WorkoutPage: React.FC<PageProps> = ({ trainee, coach, days, page, t
           </div>
         )}
 
-        <div className="pdf-avoid-break mt-4 rounded-2xl border border-[#9CFF00]/30 bg-gradient-to-l from-[#9CFF00]/10 to-transparent px-4 py-3 flex items-center gap-4">
+        <div className="pdf-avoid-break mt-4 rounded-2xl border border-[#385609] bg-gradient-to-l from-[#202a10] to-transparent px-4 py-3 flex items-center gap-4">
           <IconTile icon={TrendingUp} size={44} solid />
           <div>
             <span dir="ltr" className="block text-right text-[18px] italic uppercase text-white" style={{ fontFamily: FONT_DISPLAY }}>
@@ -988,7 +988,7 @@ export const GuidelinesPage: React.FC<PageProps> = ({ coach, page, total }) => {
                 >
                   {i + 1}
                 </span>
-                <div className="flex-1 rounded-xl bg-[#121212] border border-white/10 px-4 py-2.5 flex items-center gap-3">
+                <div className="flex-1 rounded-xl bg-[#121212] border border-[#2a2a2a] px-4 py-2.5 flex items-center gap-3">
                   <Icon className="w-5 h-5 text-[#9CFF00] shrink-0" />
                   <span className="text-[13px] font-bold text-gray-100 leading-relaxed">{r}</span>
                 </div>
@@ -998,14 +998,14 @@ export const GuidelinesPage: React.FC<PageProps> = ({ coach, page, total }) => {
         </ol>
 
         <div className="mt-6">
-          <div className="rounded-2xl bg-[#121212] border border-[#9CFF00]/30 p-5">
+          <div className="rounded-2xl bg-[#121212] border border-[#385609] p-5">
             <h3 className="text-[15px] font-black text-white flex items-center gap-2 mb-3">
               <Camera className="w-4 h-4 text-[#9CFF00]" /> المتابعة الأسبوعية — ابعت للكابتن
             </h3>
             <ul className="grid grid-cols-3 gap-2.5 text-[13px] font-bold text-gray-100">
               {['الوزن الصباحي على الريق', 'صور أمام · جنب · ضهر', 'مقاس الوسط والصدر والدراع', 'تقييم التزامك من 10', 'مستوى الطاقة والنوم', 'أي ملاحظة أو صعوبة'].map(x => (
                 <li key={x} className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded border border-[#9CFF00]/60 shrink-0" />
+                  <span className="w-4 h-4 rounded border border-[#639e05] shrink-0" />
                   {x}
                 </li>
               ))}

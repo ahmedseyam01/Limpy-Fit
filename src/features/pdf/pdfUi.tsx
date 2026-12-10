@@ -25,18 +25,17 @@ export const Sheet: React.FC<{ children: React.ReactNode; fixed?: boolean; class
 
 /** Gritty dark backdrop: faint grain, diagonal hatching and a neon glow. */
 export const GrungeBg: React.FC<{ glow?: 'top' | 'bottom' | 'none' }> = ({ glow = 'top' }) => (
-  <div className="absolute inset-0 pointer-events-none" aria-hidden>
-    <div
-      className="absolute inset-0"
-      style={{ background: 'radial-gradient(120% 70% at 50% 0%, #161a10 0%, #0b0b0b 55%, #070707 100%)' }}
-    />
-    {glow !== 'none' && (
-      <div
-        className={`absolute ${glow === 'top' ? '-top-40' : '-bottom-40'} -left-24 w-[520px] h-[520px] rounded-full`}
-        style={{ background: 'radial-gradient(circle, rgba(156,255,0,0.16) 0%, rgba(156,255,0,0) 70%)' }}
-      />
-    )}
-  </div>
+  <div
+    className="absolute inset-0 pointer-events-none"
+    aria-hidden
+    style={{
+      // Solid colour stops only: transparent layers make the printed PDF slow to scroll.
+      background:
+        glow === 'none'
+          ? '#0A0A0A'
+          : `radial-gradient(110% 65% at 20% ${glow === 'top' ? '0%' : '100%'}, #18200e 0%, #0e100b 45%, #090909 100%)`
+    }}
+  />
 );
 
 /** Rough neon paint swipe used behind headings. */
@@ -46,7 +45,7 @@ export const BrushStroke: React.FC<{ className?: string; color?: string }> = ({ 
       d="M6 26 C40 12, 90 10, 140 13 C200 6, 260 9, 320 8 C350 7, 380 10, 396 16 L392 24 C360 22, 330 26, 300 27 C240 31, 180 30, 120 34 C80 37, 40 40, 10 38 C2 35, 2 30, 6 26 Z"
       fill={color}
     />
-    <path d="M30 41 C90 38, 170 40, 250 37 L248 40 C170 43, 90 44, 32 44 Z" fill={color} opacity="0.55" />
+    <path d="M30 41 C90 38, 170 40, 250 37 L248 40 C170 43, 90 44, 32 44 Z" fill="#5c9600" />
   </svg>
 );
 
@@ -57,7 +56,7 @@ export const PageHeader: React.FC<{ en: string; ar: string; kicker?: string; asi
   kicker,
   aside
 }) => (
-  <header className="relative flex items-end justify-between gap-6 pb-5 border-b border-white/10">
+  <header className="relative flex items-end justify-between gap-6 pb-5 border-b border-[#2a2a2a]">
     <div className="text-right">
       {kicker && <span className="block text-[11px] font-bold tracking-[0.3em] text-[#9CFF00] font-mono uppercase mb-1">{kicker}</span>}
       <h2 className="text-[40px] leading-none text-white" style={{ fontFamily: FONT_AR_DISPLAY }}>
@@ -83,7 +82,7 @@ export const PageFooter: React.FC<{ brand: string; page: number; total: number; 
   instagram
 }) => (
   <footer className="absolute bottom-0 inset-x-0 px-12 pb-6">
-    <div className="h-px bg-gradient-to-l from-transparent via-[#9CFF00]/50 to-transparent mb-3" />
+    <div className="h-px bg-[#2f4a0b] mb-3" />
     <div dir="ltr" className="flex items-center justify-between text-[11px] font-mono tracking-widest uppercase text-gray-400">
       <span>
         <span className="text-white font-bold">{brand}</span> © 2026 · Designed &amp; Developed by{' '}
@@ -101,7 +100,7 @@ export const PageFooter: React.FC<{ brand: string; page: number; total: number; 
 export const IconTile: React.FC<{ icon: React.ElementType; size?: number; solid?: boolean }> = ({ icon: Icon, size = 40, solid }) => (
   <span
     className={`inline-flex items-center justify-center rounded-xl shrink-0 ${
-      solid ? 'bg-[#9CFF00] text-black' : 'bg-[#9CFF00]/10 text-[#9CFF00] border border-[#9CFF00]/30'
+      solid ? 'bg-[#9CFF00] text-black' : 'bg-[#1f2a10] text-[#9CFF00] border border-[#385609]'
     }`}
     style={{ width: size, height: size }}
   >
