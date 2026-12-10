@@ -1,10 +1,6 @@
 import type React from 'react';
 
-/** Coach photos bundled in /public/coach. Swap the files to change the PDF photos. */
-export const COACH_PHOTOS = {
-  cover: '/coach/coach-pose.jpg',
-  welcome: '/coach/coach-flex.jpg'
-} as const;
+export { COACH_PHOTOS } from '../../constants';
 
 export const NEON = '#9CFF00';
 
