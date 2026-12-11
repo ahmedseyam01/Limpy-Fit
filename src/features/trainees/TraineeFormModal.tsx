@@ -14,6 +14,13 @@ const DEFAULTS = { gender: 'male', goal: 'fat_loss', activityLevel: 'heavy' } as
 /** Phone digits without leading zeros, so "+20 100…" and "0100…" compare equal. */
 const phoneKey = (phone: string) => normalizePhone(phone).replace(/^0+/, '');
 
+/** Accepted ranges for the body numbers; outside them the formulas give nonsense. */
+const BODY_RANGES = {
+  age: { min: 12, max: 90 },
+  height: { min: 120, max: 230 },
+  weight: { min: 30, max: 250 }
+} as const;
+
 const toNumberOrEmpty = (value: string): number | '' => (value === '' ? '' : Math.max(0, Number(value) || 0));
 
 const generatePassword = () => `fit${Math.floor(1000 + Math.random() * 9000)}`;
@@ -177,11 +184,15 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
   };
 
   // Only calculate once age, height and weight are all entered and within the input ranges.
-  const hasBodyData =
-    Number(age) >= 12 && Number(age) <= 90 &&
-    Number(height) >= 120 && Number(height) <= 230 &&
-    Number(weight) >= 30 && Number(weight) <= 250;
-  const stats = hasBodyData ? computeTraineeNutritionStats(tempTrainee) : null;
+  const bodyFields = [
+    { key: 'age', label: 'السن', unit: 'سنة', value: age, ...BODY_RANGES.age },
+    { key: 'height', label: 'الطول', unit: 'سم', value: height, ...BODY_RANGES.height },
+    { key: 'weight', label: 'الوزن', unit: 'كجم', value: weight, ...BODY_RANGES.weight }
+  ] as const;
+  const outOfRange = bodyFields.filter(f => f.value !== '' && (f.value < f.min || f.value > f.max));
+  const missing = bodyFields.filter(f => f.value === '');
+  const invalid = (key: keyof typeof BODY_RANGES) => outOfRange.some(f => f.key === key);
+  const stats = missing.length === 0 && outOfRange.length === 0 ? computeTraineeNutritionStats(tempTrainee) : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -347,8 +358,13 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 value={age || ''}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setAge(toNumberOrEmpty(e.target.value))}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold"
+                className={`w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold ${invalid('age') ? '!border-red-500/70 !text-red-400' : ''}`}
               />
+              {invalid('age') && (
+                <span className="mt-1 block text-center text-[10px] font-bold text-red-400">
+                  من {BODY_RANGES.age.min} لـ {BODY_RANGES.age.max}
+                </span>
+              )}
             </div>
 
             <div>
@@ -374,8 +390,13 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 value={height || ''}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setHeight(toNumberOrEmpty(e.target.value))}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold"
+                className={`w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold ${invalid('height') ? '!border-red-500/70 !text-red-400' : ''}`}
               />
+              {invalid('height') && (
+                <span className="mt-1 block text-center text-[10px] font-bold text-red-400">
+                  من {BODY_RANGES.height.min} لـ {BODY_RANGES.height.max}
+                </span>
+              )}
             </div>
 
             <div>
@@ -388,8 +409,13 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 value={weight || ''}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setWeight(toNumberOrEmpty(e.target.value))}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold text-[#9CFF00]"
+                className={`w-full bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#9CFF00] text-white rounded-xl py-2.5 px-3 text-xs outline-none text-center font-bold text-[#9CFF00] ${invalid('weight') ? '!border-red-500/70 !text-red-400' : ''}`}
               />
+              {invalid('weight') && (
+                <span className="mt-1 block text-center text-[10px] font-bold text-red-400">
+                  من {BODY_RANGES.weight.min} لـ {BODY_RANGES.weight.max}
+                </span>
+              )}
             </div>
           </div>
 
@@ -495,9 +521,24 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
                 </div>
               </div>
             ) : (
-              <p className="text-center text-xs text-gray-400 py-4">
-                دخّل السن والطول والوزن عشان نحسب السعرات والماكروز.
-              </p>
+              <div className="py-3 text-center">
+                {outOfRange.length > 0 ? (
+                  <>
+                    <p className="text-xs font-bold text-red-400">الأرقام دي مش منطقية، راجعها عشان نحسب:</p>
+                    <div className="mt-2.5 flex flex-wrap justify-center gap-2">
+                      {outOfRange.map(f => (
+                        <span key={f.key} className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] text-red-300">
+                          {f.label} <b dir="ltr">{f.value}</b> {f.unit} · المسموح {f.min}–{f.max}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-gray-400">
+                    دخّل {missing.map(f => f.label).join(' و')} عشان نحسب السعرات والماكروز.
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
