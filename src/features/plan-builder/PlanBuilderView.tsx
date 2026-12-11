@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Check, Clock, Copy, Dumbbell, FileText, Pencil, Flame, Plus, Sparkles, Timer, Trash2 } from 'lucide-react';
+import { Calendar, Check, Copy, Dumbbell, FileText, Pencil, Flame, Plus, Timer, Trash2 } from 'lucide-react';
 import type { WorkoutIntensity } from '../../types/nutrition';
 import { INTENSITY_LABELS, INTENSITY_MET } from '../../utils/bodyMetrics';
 import type { DaySchedule, DietPlan, Exercise, Meal, Trainee } from '../../types/nutrition';
@@ -20,11 +20,11 @@ interface PlanBuilderViewProps {
 const parseOptionalInt = (value: string) => (value === '' ? undefined : parseInt(value, 10) || 0);
 
 type MacroKey = 'totalCalories' | 'totalProtein' | 'totalCarbs' | 'totalFats';
-const MACRO_FIELDS: { key: MacroKey; label: string }[] = [
-  { key: 'totalCalories', label: 'سعرات' },
-  { key: 'totalProtein', label: 'بروتين (ج)' },
-  { key: 'totalCarbs', label: 'كارب (ج)' },
-  { key: 'totalFats', label: 'دهون (ج)' }
+const MACRO_FIELDS: { key: MacroKey; label: string; unit: string; color: string }[] = [
+  { key: 'totalCalories', label: 'سعرات', unit: 'kcal', color: 'text-[#9CFF00]' },
+  { key: 'totalProtein', label: 'بروتين', unit: 'g', color: 'text-sky-400' },
+  { key: 'totalCarbs', label: 'كارب', unit: 'g', color: 'text-amber-400' },
+  { key: 'totalFats', label: 'دهون', unit: 'g', color: 'text-rose-400' }
 ];
 
 export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEditTrainee }: PlanBuilderViewProps) {
@@ -265,37 +265,38 @@ export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEdit
         {dayMeals.map((meal, mIdx) => (
           <div
             key={meal.id}
-            className="bg-[#161616] border border-[#2A2A2A] rounded-3xl p-5 space-y-3 shadow-xl hover:border-[#9CFF00]/40 transition-all"
+            className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-4 hover:border-[#9CFF00]/30 transition-colors"
           >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#9CFF00] shrink-0" />
+            {/* Header: number, editable name, time, delete */}
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-lg bg-[#9CFF00]/10 border border-[#9CFF00]/25 text-[#9CFF00] text-xs font-black flex items-center justify-center shrink-0">
+                {mIdx + 1}
+              </span>
               <input
                 type="text"
-                value={meal.titleAr}
+                value={meal.titleAr.replace(/^\s*\d+\s*[.\-)]\s*/, '')}
                 onChange={e => updateMeal(mIdx, m => ({ ...m, titleAr: e.target.value }))}
                 aria-label="اسم الوجبة"
-                className="flex-1 min-w-0 bg-transparent border-b border-transparent hover:border-[#333] focus:border-[#9CFF00] text-xs font-bold text-[#9CFF00] py-1 outline-none"
+                className="flex-1 min-w-0 bg-transparent border-b border-transparent hover:border-white/10 focus:border-[#9CFF00] text-sm font-bold text-white py-1 outline-none transition-colors"
               />
-              <label className="flex items-center gap-1 text-gray-400 shrink-0" title="ميعاد الوجبة (اختياري)">
-                <Clock className="w-3.5 h-3.5" />
-                <input
-                  type="time"
-                  dir="ltr"
-                  value={meal.timing || ''}
-                  onChange={e => updateMeal(mIdx, m => ({ ...m, timing: e.target.value }))}
-                  aria-label="ميعاد الوجبة"
-                  className="bg-[#0D0D0D] border border-[#262626] focus:border-[#9CFF00] text-white text-[11px] rounded-lg px-1.5 py-1 outline-none [color-scheme:dark]"
-                />
-              </label>
+              <input
+                type="time"
+                dir="ltr"
+                value={meal.timing || ''}
+                onChange={e => updateMeal(mIdx, m => ({ ...m, timing: e.target.value }))}
+                aria-label="ميعاد الوجبة (اختياري)"
+                title="ميعاد الوجبة (اختياري)"
+                className="h-9 w-[7.5rem] shrink-0 bg-[#0D0D0D] border border-white/10 hover:border-white/20 focus:border-[#9CFF00] text-gray-200 text-xs rounded-xl px-2.5 outline-none [color-scheme:dark] transition-colors"
+              />
               {dayMeals.length > 1 && (
                 <button
                   type="button"
                   onClick={() => setMealToDelete(mIdx)}
                   aria-label="حذف الوجبة"
                   title="حذف الوجبة"
-                  className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg shrink-0 cursor-pointer"
+                  className="h-9 w-9 flex items-center justify-center text-gray-500 hover:text-red-400 hover:bg-red-500/10 border border-white/10 hover:border-red-500/30 rounded-xl shrink-0 cursor-pointer transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -304,26 +305,34 @@ export function PlanBuilderView({ trainee, plan, onSavePlan, onExportPdf, onEdit
               rows={2}
               value={meal.items[0]?.foodNameAr || ''}
               onChange={e => handleUpdateMealText(mIdx, e.target.value)}
-              placeholder="اكتب أطعمة هذه الوجبة هنا بالتفصيل... (تقدر تنزل سطر جديد لكل صنف)"
-              className="w-full bg-[#0D0D0D] border border-[#262626] focus:border-[#9CFF00] text-white text-xs leading-relaxed rounded-2xl p-3 outline-none font-medium resize-y min-h-[3.5rem] [field-sizing:content]"
+              placeholder="اكتب أطعمة الوجبة… كل صنف في سطر"
+              className="w-full bg-[#0D0D0D] border border-white/10 hover:border-white/20 focus:border-[#9CFF00] text-white text-sm leading-relaxed rounded-xl px-3.5 py-3 outline-none resize-none min-h-[4.5rem] [field-sizing:content] placeholder:text-gray-600 transition-colors"
             />
 
             <div>
-              <span className="text-[11px] text-gray-500 block mb-1">قيم الوجبة (اختياري — بتظهر للمتدرب لو كتبتها):</span>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-[11px] font-bold text-gray-400">قيم الوجبة</span>
+                <span className="text-[10px] text-gray-600">اختياري · بتظهر للمتدرب لو كتبتها</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {MACRO_FIELDS.map(f => (
-                  <label key={f.key} className="block">
-                    <span className="text-[11px] text-gray-400 block mb-0.5 text-center">{f.label}</span>
+                  <label
+                    key={f.key}
+                    className="flex items-center gap-2 bg-[#0D0D0D] border border-white/10 hover:border-white/20 focus-within:border-[#9CFF00] rounded-xl px-3 h-10 cursor-text transition-colors"
+                  >
+                    <span className={`text-[11px] font-bold shrink-0 ${f.color}`}>{f.label}</span>
                     <input
                       type="number"
                       min={0}
                       inputMode="numeric"
                       value={meal[f.key] || ''}
-                      placeholder="—"
+                      placeholder="0"
                       onFocus={e => e.target.select()}
                       onChange={e => handleUpdateMealMacro(mIdx, f.key, e.target.value)}
-                      className="w-full bg-[#0D0D0D] border border-[#262626] focus:border-[#9CFF00] text-white text-xs text-center rounded-xl py-1.5 outline-none"
+                      className="flex-1 min-w-0 bg-transparent text-white text-sm font-bold text-left outline-none placeholder:text-gray-700"
+                      dir="ltr"
                     />
+                    <span dir="ltr" className="text-[10px] text-gray-500 shrink-0">{f.unit}</span>
                   </label>
                 ))}
               </div>

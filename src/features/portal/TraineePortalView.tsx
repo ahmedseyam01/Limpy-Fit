@@ -7,7 +7,7 @@ import { sortLogsByDate } from '../../utils/progress';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import { Dumbbell, Droplet, Moon, CheckCircle2, Sparkles, Scale, Plus, Clock, ArrowRightLeft, Apple, Info, Trash2 } from 'lucide-react';
+import { Dumbbell, Droplet, Moon, CheckCircle2, Scale, Plus, Clock, ArrowRightLeft, Apple, Info, Trash2 } from 'lucide-react';
 
 type PortalTab = 'plan' | 'progress' | 'notes';
 
@@ -103,7 +103,6 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 bg-[#9CFF00]/10 border border-[#9CFF00]/30 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold text-[#9CFF00] mb-2">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>برنامج التغذية المعتمد من {coachProfile.name}</span>
               </div>
               <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">
@@ -469,7 +468,6 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
             {dietPlan?.supplements && dietPlan.supplements.length > 0 && (
               <div className="bg-[#141414] border border-[#262626] rounded-3xl p-6 space-y-4">
                 <h3 className="text-base font-black text-white flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#9CFF00]" />
                   <span>المكملات الغذائية الموصى بها</span>
                 </h3>
 

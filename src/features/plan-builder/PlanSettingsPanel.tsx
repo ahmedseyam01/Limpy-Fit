@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Settings2, Sparkles } from 'lucide-react';
+import { ChevronDown, Settings2 } from 'lucide-react';
 import type { DietPlan, MacroTargets, Trainee } from '../../types/nutrition';
 import { computeTraineeNutritionStats } from '../../utils/calculator';
 import { recommendedSleep, recommendedWaterLiters } from '../../utils/bodyMetrics';
@@ -74,7 +74,6 @@ export function PlanSettingsPanel({ trainee, plan, onSavePlan }: PlanSettingsPan
                 onClick={recalculate}
                 className="text-[11px] bg-[#9CFF00]/10 hover:bg-[#9CFF00]/20 border border-[#9CFF00]/30 text-[#9CFF00] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
               >
-                <Sparkles className="w-3 h-3" />
                 احسب الأهداف والمية والنوم من بيانات المتدرب
               </button>
             </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, UserPlus, Sparkles, Copy, Check } from 'lucide-react';
+import { X, UserPlus, Copy, Check } from 'lucide-react';
 import type { Trainee, Goal, ActivityLevel, Gender } from '../../types/nutrition';
 import { computeTraineeNutritionStats } from '../../utils/calculator';
 import { ACTIVITY_OPTIONS, CREDENTIALS_EMAIL_DOMAIN, DEFAULT_TRAINEE_PASSWORD, GOAL_OPTIONS } from '../../constants';
@@ -295,7 +295,6 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
           <div className="bg-[#0A0A0A] border border-[#9CFF00]/30 rounded-2xl p-3 sm:p-4 space-y-2.5 relative overflow-hidden">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
               <span className="text-xs font-bold text-[#9CFF00] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>بيانات دخول المتدرب (توليد أوتوماتيكي)</span>
               </span>
               <button
@@ -488,7 +487,6 @@ export const TraineeFormModal: React.FC<TraineeFormModalProps> = ({ isOpen, trai
           <div className="bg-[#0D0D0D] border border-[#9CFF00]/40 rounded-2xl p-4 relative overflow-hidden shadow-[0_0_20px_rgba(156,255,0,0.1)]">
             <div className="flex items-center justify-between mb-3 border-b border-[#222222] pb-2">
               <span className="text-xs font-bold text-[#9CFF00] flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4" />
                 الحساب التلقائي المباشر (Calculated Targets)
               </span>
               <span className="text-[11px] text-gray-400 font-mono">Mifflin-St Jeor Formula</span>
