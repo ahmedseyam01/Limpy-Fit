@@ -1,4 +1,5 @@
 import React from 'react';
+import { DeveloperCredit } from './DeveloperCredit';
 
 interface FooterProps {
   className?: string;
@@ -28,9 +29,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
           <span className={isLight ? 'text-gray-500' : 'text-gray-300'}>
             Designed & Developed by
           </span>
-          <span className="font-black text-[#9CFF00] drop-shadow-[0_0_10px_rgba(156,255,0,0.4)] whitespace-nowrap">
-            Ahmed Seyam
-          </span>
+          <DeveloperCredit className="font-black text-[#9CFF00] drop-shadow-[0_0_10px_rgba(156,255,0,0.4)]" />
         </div>
 
         {/* All Rights Reserved */}

@@ -1,4 +1,5 @@
 import type React from 'react';
+import { DEVELOPER_LINK } from '../../components/layout/DeveloperCredit';
 import type { CoachProfile, DaySchedule, DietPlan, Meal, MealType, Trainee } from '../../types/nutrition';
 import { goalLabel } from '../../constants';
 import { ACTIVITY_MULTIPLIERS } from '../../utils/calculator';
@@ -1063,7 +1064,7 @@ export const BackCoverPage: React.FC<PageProps> = ({ coach }) => {
           </div>
         )}
         <div dir="ltr" className="mt-8 text-[11px] font-mono tracking-widest uppercase text-gray-400">
-          {coach.brandName} © 2026 · Designed &amp; Developed by <span className="text-[#9CFF00] font-bold">Ahmed Seyam</span> · All rights reserved
+          {coach.brandName} © 2026 · Designed &amp; Developed by <a href={DEVELOPER_LINK} className="text-[#9CFF00] font-bold">Ahmed Seyam</a> · All rights reserved
         </div>
       </div>
     </Sheet>

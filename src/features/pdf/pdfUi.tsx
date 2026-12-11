@@ -1,4 +1,5 @@
 import type React from 'react';
+import { DEVELOPER_LINK } from '../../components/layout/DeveloperCredit';
 
 export { COACH_PHOTOS } from '../../constants';
 
@@ -82,7 +83,7 @@ export const PageFooter: React.FC<{ brand: string; page: number; total: number; 
     <div dir="ltr" className="flex items-center justify-between text-[11px] font-mono tracking-widest uppercase text-gray-400">
       <span>
         <span className="text-white font-bold">{brand}</span> © 2026 · Designed &amp; Developed by{' '}
-        <span className="text-[#9CFF00] font-bold">Ahmed Seyam</span>
+        <a href={DEVELOPER_LINK} className="text-[#9CFF00] font-bold">Ahmed Seyam</a>
       </span>
       {instagram && <span className="text-gray-400 normal-case">{instagram}</span>}
       <span>
