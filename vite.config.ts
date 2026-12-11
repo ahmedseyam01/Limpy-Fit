@@ -12,10 +12,10 @@ function devApi(mode: string): Plugin {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(mode, process.cwd(), '');
-      for (const key of ['AUTH_SECRET', 'COACH_EMAIL', 'COACH_PASSWORD', 'SYNC_STORE_URL']) {
+      for (const key of ['AUTH_SECRET', 'COACH_EMAIL', 'COACH_PASSWORD', 'SYNC_STORE_URL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN']) {
         if (env[key] && !process.env[key]) process.env[key] = env[key];
       }
-      if (!process.env.SYNC_STORE_URL) process.env.SYNC_STORE_MEMORY = '1';
+      if (!process.env.SYNC_STORE_URL && !process.env.KV_REST_API_URL) process.env.SYNC_STORE_MEMORY = '1';
 
       server.middlewares.use(async (req, res, next) => {
         const route = req.url?.match(/^\/api\/([\w-]+)(?:[?#]|$)/)?.[1];

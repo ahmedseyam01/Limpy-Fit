@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 const REQUIRED = ['AUTH_SECRET', 'COACH_PASSWORD'];
-const OPTIONAL = ['COACH_EMAIL', 'SYNC_STORE_URL'];
+const OPTIONAL = ['COACH_EMAIL', 'SYNC_STORE_URL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN'];
 const TARGET = 'production';
 
 function fail(message) {

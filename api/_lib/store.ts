@@ -4,10 +4,11 @@ import { getAuthSecret } from './auth.js';
 
 /**
  * Persistent store behind /api/sync. Data is encrypted (AES-256-GCM, key derived from AUTH_SECRET)
- * before it leaves the server, so the storage URL alone reveals nothing.
+ * before it leaves the server, so the storage alone reveals nothing.
  *
- * Set SYNC_STORE_URL to use a different restful-api.dev object. Data still in the old
- * plain-text format is read once and re-saved encrypted.
+ * Production uses Upstash Redis (Vercel → Storage → Upstash Redis adds KV_REST_API_URL and
+ * KV_REST_API_TOKEN). restful-api.dev now rejects bodies over ~1 KB, so it can no longer hold the
+ * data; it is only read once, to carry over what was saved there before.
  */
 const LEGACY_STORE_URL = 'https://api.restful-api.dev/objects/ff8081819ff5b110019ffca18b3114bd';
 
@@ -17,6 +18,26 @@ export class StoreUnavailableError extends Error {}
 let memoryStore: SyncData | null = null;
 const useMemoryStore = () => process.env.SYNC_STORE_MEMORY === '1';
 const storeUrl = () => process.env.SYNC_STORE_URL || LEGACY_STORE_URL;
+
+const REDIS_KEY = 'limbyfit:data';
+const redisConfig = () => {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+};
+
+/** Runs one Redis command over Upstash's REST API. */
+async function redis(command: string[]): Promise<unknown> {
+  const cfg = redisConfig()!;
+  const res = await fetch(cfg.url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(command)
+  });
+  const json = (await res.json().catch(() => ({}))) as { result?: unknown; error?: string };
+  if (!res.ok || json.error) throw new StoreUnavailableError(`Redis ${command[0]} failed: ${json.error ?? res.status}`);
+  return json.result;
+}
 
 const encryptionKey = () => createHash('sha256').update(`limby-store:${getAuthSecret()}`).digest();
 
@@ -44,9 +65,8 @@ async function putRemote(data: SyncData): Promise<void> {
   if (!res.ok) throw new StoreUnavailableError(`Store write failed (${res.status})`);
 }
 
-export async function readStore(): Promise<SyncData> {
-  if (useMemoryStore()) return structuredClone(memoryStore ?? emptySyncData());
-
+/** Reads the old restful-api.dev object (encrypted or plain), used before Redis existed. */
+async function readLegacy(): Promise<SyncData> {
   let json: { data?: { enc?: string } & Partial<SyncData> };
   try {
     const res = await fetch(storeUrl(), { headers: { Accept: 'application/json' } });
@@ -66,16 +86,38 @@ export async function readStore(): Promise<SyncData> {
       throw new StoreUnavailableError('Store could not be decrypted (was AUTH_SECRET changed?)');
     }
   }
+  return normalizeSyncData(raw);
+}
 
-  // Legacy plain-text data: migrate it to the encrypted format right away.
-  const legacy = normalizeSyncData(raw);
-  await putRemote(legacy).catch(err => console.warn('Store migration failed:', err));
+export async function readStore(): Promise<SyncData> {
+  if (useMemoryStore()) return structuredClone(memoryStore ?? emptySyncData());
+
+  if (redisConfig()) {
+    const stored = await redis(['GET', REDIS_KEY]);
+    if (typeof stored === 'string') {
+      try {
+        return decrypt(stored);
+      } catch {
+        throw new StoreUnavailableError('Store could not be decrypted (was AUTH_SECRET changed?)');
+      }
+    }
+    // Nothing in Redis yet: start from whatever the old store held, and copy it over.
+    const legacy = await readLegacy().catch(() => emptySyncData());
+    await redis(['SET', REDIS_KEY, encrypt(legacy)]);
+    return legacy;
+  }
+
+  const legacy = await readLegacy();
   return legacy;
 }
 
 export async function writeStore(data: SyncData): Promise<void> {
   if (useMemoryStore()) {
     memoryStore = structuredClone(data);
+    return;
+  }
+  if (redisConfig()) {
+    await redis(['SET', REDIS_KEY, encrypt(data)]);
     return;
   }
   await putRemote(data);
