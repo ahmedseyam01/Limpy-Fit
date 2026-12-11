@@ -327,11 +327,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
             <p className="mt-6 text-xs xl:text-sm font-mono tracking-[0.45em] text-gray-200 uppercase">
               Stronger <span className="text-[#9CFF00]">•</span> Healthier <span className="text-[#9CFF00]">•</span> Happier
             </p>
-            <ul className="mt-7 flex gap-10" dir="rtl">
+            <ul className="mt-7 grid grid-cols-3 gap-3 max-w-xl" dir="rtl">
               {FEATURES.map(f => (
-                <li key={f.label} className="flex flex-col items-start gap-2 text-sm font-bold text-gray-100">
-                  <f.icon className="w-6 h-6 text-[#9CFF00]" />
-                  {f.label}
+                <li
+                  key={f.label}
+                  className="flex flex-col items-center text-center gap-2.5 rounded-2xl bg-[#0d0d0d]/80 border border-white/10 px-3 py-4"
+                >
+                  <span className="w-10 h-10 rounded-xl bg-[#9CFF00]/10 border border-[#9CFF00]/30 flex items-center justify-center">
+                    <f.icon className="w-5 h-5 text-[#9CFF00]" />
+                  </span>
+                  <span className="text-[13px] font-bold text-gray-100 leading-snug">{f.label}</span>
                 </li>
               ))}
             </ul>
