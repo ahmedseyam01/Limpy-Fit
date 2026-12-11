@@ -22,10 +22,10 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
   return (
     <footer
       dir="ltr"
-      className={`no-print border-t select-none text-gray-500 ${
-        isLight ? 'bg-gray-100 border-gray-300' : 'bg-[#0A0A0A] border-white/[0.06]'
-      } ${className}`}
+      className={`no-print select-none text-gray-500 ${isLight ? 'bg-gray-100' : 'bg-[#0A0A0A]'} ${className}`}
     >
+      {/* Lime gradient top line, matching the navbar */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#9CFF00]/80 to-transparent" />
       {/* Phones */}
       <div className="sm:hidden px-4 py-4 flex flex-col items-center gap-1.5 text-center">
         <Brand isLight={isLight} className="text-sm" />
