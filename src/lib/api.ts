@@ -39,7 +39,11 @@ export async function login(credential: string, password: string): Promise<Sessi
     : { token: res.token, role: 'admin' };
 }
 
-export const getSyncData = (token: string) => request<{ data: SyncData }>('/api/sync', { token }).then(r => r.data);
+/** Full data, or null when nothing changed since `since` (a revision from an earlier response). */
+export const getSyncData = (token: string, since?: number | null) =>
+  request<{ data?: SyncData; unchanged?: boolean }>(since ? `/api/sync?since=${since}` : '/api/sync', { token }).then(
+    r => (r.unchanged ? null : (r.data as SyncData))
+  );
 
 export const postSyncData = (token: string, body: unknown) =>
   request<{ data: SyncData }>('/api/sync', { method: 'POST', token, body: JSON.stringify(body) }).then(r => r.data);

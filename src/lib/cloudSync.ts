@@ -62,7 +62,7 @@ export function createSyncClient({ token, onRemoteData, onFirstLoad, onUnauthori
 
     const body = pendingBody;
     pendingBody = null;
-    inFlight = postSyncData(token, body).then(
+    inFlight = postSyncData(token, { ...(body as object), baseRevision: lastRevision }).then(
       data => {
         receive(data);
         if (pendingBody === null) onSaveStatus?.('saved');
@@ -97,9 +97,9 @@ export function createSyncClient({ token, onRemoteData, onFirstLoad, onUnauthori
     checking = true;
     let ok = false;
     try {
-      const data = await getSyncData(token);
+      const data = await getSyncData(token, lastRevision);
       ok = true;
-      if (!hasPendingPush() && data.lastUpdated !== lastRevision) receive(data);
+      if (data && !hasPendingPush() && data.lastUpdated !== lastRevision) receive(data);
     } catch (err) {
       handleUnauthorized(err);
     } finally {

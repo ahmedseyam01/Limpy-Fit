@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { gzipSync } from 'node:zlib';
 import { ConfigError, verifyToken, type Session } from './auth.js';
 import { StoreUnavailableError } from './store.js';
 
@@ -6,11 +7,21 @@ export type ApiRequest = IncomingMessage & { body?: unknown };
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
-export function sendJson(res: ServerResponse, status: number, body: unknown): void {
+/** Responses above this are gzipped (when the client accepts it) to stay far below platform size limits. */
+const GZIP_MIN_BYTES = 32 * 1024;
+
+export function sendJson(res: ServerResponse, status: number, body: unknown, req?: IncomingMessage): void {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify(body));
+  const json = JSON.stringify(body);
+  if (req && json.length > GZIP_MIN_BYTES && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) {
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.end(gzipSync(json));
+    return;
+  }
+  res.end(json);
 }
 
 /** Uses the body already parsed by the platform when present, otherwise reads the raw stream. */

@@ -2,7 +2,7 @@ import type { ServerResponse } from 'http';
 import { findTraineeByCredential, getTraineeLoginPassword } from '../shared/sync.js';
 import { checkCoachPassword, isCoachEmail, safeEqual, signToken } from './_lib/auth.js';
 import { readJsonBody, sendError, sendJson, type ApiRequest } from './_lib/http.js';
-import { readStore } from './_lib/store.js';
+import { readTrainees } from './_lib/store.js';
 
 /** Slows down password guessing a little. */
 const FAILED_LOGIN_DELAY_MS = 600;
@@ -26,7 +26,7 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
       return sendJson(res, 200, { token: signToken({ role: 'admin' }), role: 'admin' });
     }
 
-    const { trainees } = await readStore();
+    const trainees = await readTrainees();
     const trainee = findTraineeByCredential(trainees, credential);
     if (!trainee || !safeEqual(password, getTraineeLoginPassword(trainee))) return fail(res);
 

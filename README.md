@@ -58,6 +58,8 @@ src/
 
 ## Sync model
 
+- Data lives in Upstash Redis (Vercel → Storage), encrypted per trainee and per plan. Each save sends
+  only the edited items, and polls read a tiny revision key, so hundreds of trainees stay fast.
 - Data lives on the server (encrypted at rest). Any device that logs in with the coach account
   gets the same trainees; a new device shows a loading state, then the full list.
 - Data is merged **per trainee / per plan by last-edit time**, never replaced as a whole list,

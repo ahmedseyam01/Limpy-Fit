@@ -91,6 +91,35 @@ export function hasUnsyncedChanges(local: SyncData, remote: SyncData): boolean {
   );
 }
 
+/** Edit times of what the server is known to hold, so uploads can carry only what changed. */
+export interface ServerStamps {
+  trainees: Map<string, number>;
+  plans: Map<string, number>;
+  deleted: Set<string>;
+  profile: number;
+}
+
+export const emptyServerStamps = (): ServerStamps => ({ trainees: new Map(), plans: new Map(), deleted: new Set(), profile: 0 });
+
+/** Records the stamps of data received from the server (full or partial). */
+export function recordServerStamps(known: ServerStamps, remote: SyncData): void {
+  for (const t of remote.trainees) known.trainees.set(t.id, stamp(t));
+  for (const p of remote.plans) known.plans.set(p.traineeId, stamp(p));
+  for (const id of remote.deletedTraineeIds) known.deleted.add(id);
+  if (remote.coachProfile) known.profile = Math.max(known.profile, stamp(remote.coachProfile));
+}
+
+/** Only the items `local` has that are new or newer than what the server holds; null if nothing. */
+export function changesForUpload(local: SyncData, known: ServerStamps): Partial<SyncData> | null {
+  const isNewer = (id: string, s: number, map: Map<string, number>) => !map.has(id) || s > (map.get(id) ?? 0);
+  const trainees = local.trainees.filter(t => !known.deleted.has(t.id) && isNewer(t.id, stamp(t), known.trainees));
+  const plans = local.plans.filter(p => !known.deleted.has(p.traineeId) && isNewer(p.traineeId, stamp(p), known.plans));
+  const deletedTraineeIds = local.deletedTraineeIds.filter(id => !known.deleted.has(id));
+  const coachProfile = local.coachProfile && stamp(local.coachProfile) > known.profile ? local.coachProfile : undefined;
+  if (!trainees.length && !plans.length && !deletedTraineeIds.length && !coachProfile) return null;
+  return { trainees, plans, deletedTraineeIds, ...(coachProfile ? { coachProfile } : {}) };
+}
+
 /** Phone digits without formatting or leading zeros ("+20 100…", "0020100…" and "0100…" share a suffix). */
 const phoneDigits = (phone: string) => phone.replace(/[^0-9]/g, '').replace(/^0+/, '');
 

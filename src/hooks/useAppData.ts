@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoachProfile, DietPlan, Trainee } from '../types/nutrition';
-import { hasUnsyncedChanges, mergeSyncData, type SyncData } from '../../shared/sync';
+import { changesForUpload, emptyServerStamps, hasUnsyncedChanges, mergeSyncData, recordServerStamps, type SyncData } from '../../shared/sync';
 import { DEFAULT_COACH_PROFILE } from '../data/initialData';
 import { STORAGE_KEYS } from '../constants';
 import type { Session } from '../lib/api';
@@ -59,6 +59,8 @@ export function useAppData(session: Session, onUnauthorized: () => void) {
   const deletedIdsRef = useRef<string[]>(readJson<string[]>(STORAGE_KEYS.deletedIds, []));
   const localChangeRef = useRef(false);
   const syncRef = useRef<SyncClient | null>(null);
+  /** What the server holds (edit times), so the coach uploads only edited trainees/plans. */
+  const serverStampsRef = useRef(emptyServerStamps());
 
   const stateRef = useRef({ trainees, dietPlans, coachProfile });
   stateRef.current = { trainees, dietPlans, coachProfile };
@@ -72,9 +74,12 @@ export function useAppData(session: Session, onUnauthorized: () => void) {
     lastUpdated: 0
   });
 
-  /** What gets uploaded: the coach sends everything (merged server-side), a trainee only their progress. */
+  /** What gets uploaded: the coach sends only what changed (merged server-side), a trainee only their progress. */
   const buildPushBody = (data: SyncData) => {
-    if (isAdmin) return { data };
+    if (isAdmin) {
+      const changes = changesForUpload(data, serverStampsRef.current);
+      return changes ? { data: changes } : null;
+    }
     const me = data.trainees.find(t => t.id === session.traineeId);
     return me ? { progress: { weight: me.weight, progressLogs: me.progressLogs ?? [], updatedAt: me.updatedAt } } : null;
   };
@@ -89,6 +94,7 @@ export function useAppData(session: Session, onUnauthorized: () => void) {
 
   useEffect(() => {
     const applyRemote = (remote: SyncData) => {
+      recordServerStamps(serverStampsRef.current, remote);
       const local = snapshot();
       const merged = mergeSyncData(local, remote);
       const deleted = new Set(merged.deletedTraineeIds);
@@ -103,7 +109,7 @@ export function useAppData(session: Session, onUnauthorized: () => void) {
       setIsOffline(false);
 
       // This device has changes the server doesn't (e.g. made offline): send them up.
-      if (hasUnsyncedChanges(local, remote)) {
+      if (isAdmin || hasUnsyncedChanges(local, remote)) {
         const body = buildPushBody(merged);
         if (body) syncRef.current?.schedulePush(body);
       }
