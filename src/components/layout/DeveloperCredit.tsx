@@ -9,7 +9,7 @@ export const DEVELOPER_LINK = `https://wa.me/2${DEVELOPER_PHONE}`;
  * "Ahmed Seyam" as a link to the developer's WhatsApp. Hovering shows a small card with the number;
  * on phones a tap opens the chat.
  */
-export const DeveloperCredit: React.FC<{ className?: string }> = ({ className = '' }) => (
+export const DeveloperCredit: React.FC<{ className?: string; children?: React.ReactNode }> = ({ className = '', children }) => (
   <a
     href={DEVELOPER_LINK}
     target="_blank"
@@ -17,7 +17,7 @@ export const DeveloperCredit: React.FC<{ className?: string }> = ({ className = 
     aria-label={`Ahmed Seyam on WhatsApp ${DEVELOPER_PHONE}`}
     className={`group relative inline-block whitespace-nowrap cursor-pointer underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:decoration-current ${className}`}
   >
-    Ahmed Seyam
+    {children ?? 'Ahmed Seyam'}
     <span
       role="tooltip"
       dir="ltr"
