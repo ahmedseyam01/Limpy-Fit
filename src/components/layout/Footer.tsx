@@ -16,9 +16,9 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
         isLight ? 'bg-gray-100 border-gray-300' : 'bg-[#0A0A0A] border-white/[0.06]'
       } ${className}`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-sm sm:text-base">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-xs sm:text-sm">
         <div className={`flex items-center gap-2 ${muted}`}>
-          <span className="font-black italic tracking-tight text-lg sm:text-xl">
+          <span className="font-black italic tracking-tight text-sm sm:text-base">
             <span className={isLight ? 'text-gray-900' : 'text-white'}>LIMBY</span>{' '}
             <span className="text-[#9CFF00]">FIT</span>
           </span>
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
 
         <div className={`flex items-center gap-1.5 ${muted}`}>
           <span>Designed & developed by</span>
-          <DeveloperCredit className={`text-base sm:text-lg font-black ${isLight ? 'text-gray-900' : 'text-[#9CFF00]'}`} />
+          <DeveloperCredit className={`text-xs sm:text-sm font-bold ${isLight ? 'text-gray-900' : 'text-[#9CFF00]'}`} />
         </div>
       </div>
     </footer>
