@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
       <div className="sm:hidden px-4 py-4 flex flex-col items-center gap-1.5 text-center">
         <Brand isLight={isLight} className="text-sm" />
         <p className="text-[11px]">
-          © 2026 <span className="mx-1 text-white/20">·</span> Made by{' '}
+          © 2026 <span className="mx-1 text-white/20">·</span> Developed by{' '}
           <DeveloperCredit className={`font-semibold ${creditColor}`} />
         </p>
       </div>
