@@ -13,6 +13,17 @@ const Brand: React.FC<{ isLight: boolean; className?: string }> = ({ isLight, cl
   </span>
 );
 
+/** The phone footer's content: centered brand over one short credit line. Also used on the login screen. */
+export const CompactCredits: React.FC<{ isLight?: boolean; className?: string }> = ({ isLight = false, className = '' }) => (
+  <div dir="ltr" className={`flex flex-col items-center gap-1.5 text-center text-gray-500 ${className}`}>
+    <Brand isLight={isLight} className="text-sm" />
+    <p className="text-[11px]">
+      © 2026 <span className="mx-1 text-white/20">·</span> Developed by{' '}
+      <DeveloperCredit className={`font-semibold ${isLight ? 'text-gray-900' : 'text-[#9CFF00]'}`} />
+    </p>
+  </div>
+);
+
 /**
  * Desktop: one line, brand on the left and developer credit on the right.
  * Phones: a centered brand over one short line, so nothing wraps or looks unbalanced.
@@ -27,13 +38,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '', isLight = false 
       {/* Lime gradient top line, matching the navbar */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#9CFF00]/80 to-transparent" />
       {/* Phones */}
-      <div className="sm:hidden px-4 py-4 flex flex-col items-center gap-1.5 text-center">
-        <Brand isLight={isLight} className="text-sm" />
-        <p className="text-[11px]">
-          © 2026 <span className="mx-1 text-white/20">·</span> Developed by{' '}
-          <DeveloperCredit className={`font-semibold ${creditColor}`} />
-        </p>
-      </div>
+      <CompactCredits isLight={isLight} className="sm:hidden px-4 py-4" />
 
       {/* Tablets and up */}
       <div className="hidden sm:flex max-w-6xl mx-auto px-8 py-5 items-center justify-between gap-4 text-sm">

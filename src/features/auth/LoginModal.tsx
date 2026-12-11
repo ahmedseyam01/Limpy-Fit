@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LimbyLogo } from '../../components/layout/LimbyLogo';
-import { DeveloperCredit } from '../../components/layout/DeveloperCredit';
+import { CompactCredits, Footer } from '../../components/layout/Footer';
 import { Lock, Mail, ShieldCheck, UserCheck, KeyRound, User, Eye, EyeOff, ArrowLeft, Flame, Dumbbell, LineChart } from 'lucide-react';
 import { ApiError, UnauthorizedError } from '../../lib/api';
 import { COACH_PHOTOS } from '../../constants';
@@ -313,11 +313,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
                 {form}
               </div>
 
-              <div className="lg:hidden mt-5 [@media(max-height:700px)]:mt-3 pt-3 border-t border-[#262626] mx-4 text-center text-[10px] text-gray-300 font-mono tracking-[0.14em] uppercase space-y-1" dir="ltr">
-                <p>LIMBY FIT © 2026 · All rights reserved</p>
-                <p>
-                  Designed &amp; Developed by <DeveloperCredit className="text-[#9CFF00] normal-case tracking-[0.1em]" />
-                </p>
+              <div className="lg:hidden mt-5 [@media(max-height:700px)]:mt-3 pt-3 mx-4">
+                <div className="h-[2px] mb-3 bg-gradient-to-r from-transparent via-[#9CFF00]/80 to-transparent" />
+                <CompactCredits />
               </div>
             </div>
           </div>
@@ -344,14 +342,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLogin }) => {
           </div>
         </div>
 
-        {/* Wide screens: footer bar */}
-        <div className="hidden lg:flex relative items-center justify-center gap-4 border-t border-white/10 px-12 py-4 text-[11px] font-mono tracking-[0.2em] text-gray-400 uppercase" dir="ltr">
-          <span>LIMBY FIT © 2026 · All rights reserved</span>
-          <span className="text-gray-600">|</span>
-          <span>
-            Designed &amp; Developed by <DeveloperCredit className="text-[#9CFF00] normal-case tracking-[0.1em]" />
-          </span>
-        </div>
+        {/* Wide screens: the same footer as inside the app */}
+        <Footer className="hidden lg:block relative" />
       </div>
     </div>
   );
