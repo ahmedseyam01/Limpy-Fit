@@ -96,149 +96,151 @@ export const TraineePortalView: React.FC<TraineePortalViewProps> = ({
       {/* Main Container */}
       <main className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
         
-        {/* Welcome Coach Banner */}
-        <div className="bg-[#161616] border border-[#2A2A2A] rounded-3xl p-4 sm:p-6 relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-72 h-full bg-[#9CFF00]/5 blur-3xl pointer-events-none"></div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 bg-[#9CFF00]/10 border border-[#9CFF00]/30 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold text-[#9CFF00] mb-2">
-                <span>برنامج التغذية المعتمد من {coachProfile.name}</span>
-              </div>
-              <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">
+        {/* Plan header */}
+        <section className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <span dir="ltr" className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold tracking-[0.2em] uppercase text-gray-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9CFF00]" />
+                by <span className="text-[#9CFF00]">Coach Ahmed</span>
+              </span>
+              <h2 className="mt-2 text-xl sm:text-2xl font-black text-white tracking-tight truncate">
                 {dietPlan?.planName || `نظام ${trainee.name} الأسبوعي`}
               </h2>
-              <p className="text-xs sm:text-sm text-gray-400 mt-1">
-                الوزن الحالي: <span className="text-[#9CFF00] font-bold">{trainee.weight} كجم</span> | الهدف: {goalLabel(trainee.goal)}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 bg-[#0D0D0D] border border-[#262626] p-3 rounded-2xl shrink-0 w-full sm:w-auto justify-around sm:justify-start">
-              <div className="text-center px-3 border-l border-[#262626]">
-                <span className="text-[11px] text-gray-400 block font-mono">الماء اليومي</span>
-                <span className="text-sm font-black text-blue-400 flex items-center justify-center gap-1">
-                  <Droplet className="w-3.5 h-3.5 fill-blue-400" />
-                  {dietPlan?.hydrationLiters || 4}L
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                <span className="bg-[#0D0D0D] border border-white/10 rounded-lg px-2.5 py-1 text-gray-400">
+                  الوزن <b dir="ltr" className="text-white">{trainee.weight} كجم</b>
+                </span>
+                <span className="bg-[#0D0D0D] border border-white/10 rounded-lg px-2.5 py-1 text-gray-400">
+                  الهدف <b className="text-white">{goalLabel(trainee.goal)}</b>
                 </span>
               </div>
+            </div>
 
-              <div className="text-center px-3">
-                <span className="text-[11px] text-gray-400 block font-mono">ساعات النوم</span>
-                <span className="text-sm font-black text-amber-400 flex items-center justify-center gap-1">
-                  <Moon className="w-3.5 h-3.5 fill-amber-400" />
-                  {dietPlan?.sleepHours || 8}h
+            <div className="grid grid-cols-2 gap-2 shrink-0 sm:w-56">
+              <div className="bg-[#0D0D0D] border border-white/10 rounded-xl px-3 py-2.5">
+                <span className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                  <Droplet className="w-3.5 h-3.5 text-sky-400" /> مياه يومياً
                 </span>
+                <span dir="ltr" className="block mt-1 text-lg font-black text-white text-right">{dietPlan?.hydrationLiters || 4} L</span>
+              </div>
+              <div className="bg-[#0D0D0D] border border-white/10 rounded-xl px-3 py-2.5">
+                <span className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                  <Moon className="w-3.5 h-3.5 text-amber-400" /> ساعات نوم
+                </span>
+                <span dir="ltr" className="block mt-1 text-lg font-black text-white text-right">{dietPlan?.sleepHours || 8} h</span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* View Switcher 3-Tab Grid Bar (100% Mobile Ready) */}
-        <div className="grid grid-cols-3 gap-1 bg-[#141414] border border-[#262626] p-1.5 rounded-2xl text-center shadow-md">
-          {PORTAL_TABS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                activeTab === id ? 'bg-[#9CFF00] text-black shadow-[0_0_12px_rgba(156,255,0,0.3)]' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span className="truncate">
-                {label}
-                {id === 'progress' && ` (${progressLogs.length})`}
-              </span>
-            </button>
-          ))}
+        {/* Tabs */}
+        <div role="tablist" className="grid grid-cols-3 gap-1 bg-[#141414] border border-white/[0.07] p-1 rounded-xl">
+          {PORTAL_TABS.map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(id)}
+                className={`h-10 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  active ? 'bg-[#262626] text-white shadow-sm' : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#9CFF00]' : ''}`} />
+                <span className="truncate">{label}</span>
+                {id === 'progress' && progressLogs.length > 0 && (
+                  <span className="text-[10px] font-bold bg-white/10 text-gray-300 rounded-md px-1.5">{progressLogs.length}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* TAB 1: 7-DAY DIET PLAN VIEW */}
         {activeTab === 'plan' && (
           <div className="space-y-5">
             
-            {/* 7-Day Day Selector Bar - Fully Responsive Grid for Mobile & Desktop */}
+            {/* Day selector */}
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2">
-              {daysSchedule.map((d, idx) => (
-                <button
-                  key={d.dayIndex}
-                  onClick={() => setActiveDayIndex(idx)}
-                  className={`py-2 px-1 rounded-2xl text-center transition-all cursor-pointer border ${
-                    activeDayIndex === idx
-                      ? 'bg-[#9CFF00] text-black border-[#9CFF00] font-black shadow-[0_0_15px_rgba(156,255,0,0.35)] scale-[1.02]'
-                      : 'bg-[#141414] text-gray-300 border-[#262626] hover:border-gray-600 font-bold'
-                  }`}
-                >
-                  <span className="text-[10px] block font-mono opacity-80 leading-tight">{idx === today ? 'النهارده' : `اليوم ${idx + 1}`}</span>
-                  <span className="text-[11px] sm:text-xs block font-extrabold mt-0.5 leading-tight">{d.dayNameAr}</span>
-                </button>
+              {daysSchedule.map((d, idx) => {
+                const active = activeDayIndex === idx;
+                return (
+                  <button
+                    key={d.dayIndex}
+                    onClick={() => setActiveDayIndex(idx)}
+                    className={`relative h-14 rounded-xl text-center transition-colors cursor-pointer border ${
+                      active
+                        ? 'bg-[#9CFF00] text-black border-[#9CFF00]'
+                        : 'bg-[#141414] text-gray-300 border-white/[0.07] hover:border-white/20'
+                    }`}
+                  >
+                    <span className={`block text-[10px] font-bold leading-tight ${active ? 'text-black/60' : idx === today ? 'text-[#9CFF00]' : 'text-gray-500'}`}>
+                      {idx === today ? 'النهارده' : `اليوم ${idx + 1}`}
+                    </span>
+                    <span className="block text-xs sm:text-sm font-black mt-0.5 leading-tight">{d.dayNameAr}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Workout of the day */}
+            <div className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#9CFF00]/10 text-[#9CFF00] flex items-center justify-center shrink-0">
+                <Dumbbell className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] text-gray-500 block">تمرين {daysSchedule[activeDayIndex]?.dayNameAr}</span>
+                <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                  {daysSchedule[activeDayIndex]?.workoutFocus || 'راحة واستشفاء'}
+                </h3>
+              </div>
+            </div>
+
+            {/* Day totals */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { label: 'السعرات', value: Math.round(dayCalories), unit: 'kcal', target: targetCal, color: 'bg-[#9CFF00]', text: 'text-[#9CFF00]' },
+                { label: 'بروتين', value: Math.round(dayProtein), unit: 'g', target: targetProt, color: 'bg-sky-400', text: 'text-sky-400' },
+                { label: 'كارب', value: Math.round(dayCarbs), unit: 'g', target: 0, color: 'bg-amber-400', text: 'text-amber-400' },
+                { label: 'دهون', value: Math.round(dayFats), unit: 'g', target: 0, color: 'bg-rose-400', text: 'text-rose-400' }
+              ].map(m => (
+                <div key={m.label} className="bg-[#141414] border border-white/[0.07] rounded-xl p-3">
+                  <span className={`text-[11px] font-bold ${m.text}`}>{m.label}</span>
+                  <div dir="ltr" className="mt-1 flex items-baseline gap-1 justify-end">
+                    <span className="text-xl font-black text-white">{m.value}</span>
+                    <span className="text-[11px] text-gray-500">{m.target ? `/ ${m.target} ${m.unit}` : m.unit}</span>
+                  </div>
+                  {m.target > 0 && (
+                    <div className="mt-2 h-1 rounded-full bg-white/[0.06] overflow-hidden" dir="ltr">
+                      <div className={`h-full rounded-full ${m.color}`} style={{ width: `${Math.min(100, (m.value / m.target) * 100)}%` }} />
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
 
-            {/* Daily Workout Focus Banner */}
-            <div className="bg-[#141414] border border-[#9CFF00]/40 p-3.5 rounded-2xl flex items-center justify-between gap-3 shadow-[0_0_15px_rgba(156,255,0,0.1)]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#9CFF00]/10 border border-[#9CFF00]/30 text-[#9CFF00] flex items-center justify-center font-black shrink-0">
-                  <Dumbbell className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] text-gray-400 font-mono block">جدول تمرين يوم ({daysSchedule[activeDayIndex]?.dayNameAr}):</span>
-                  <h3 className="text-xs sm:text-sm font-extrabold text-white">
-                    {daysSchedule[activeDayIndex]?.workoutFocus || 'استشفاء وراحة تامة 🧘‍♂️'}
-                  </h3>
-                </div>
-              </div>
-              <span className="text-[11px] text-[#9CFF00] font-mono font-bold bg-[#9CFF00]/10 border border-[#9CFF00]/30 px-2.5 py-1 rounded-xl shrink-0">
-                WORKOUT FOCUS 🏋️‍♂️
-              </span>
-            </div>
-
-            {/* Daily Macro Summary Banner for Selected Day */}
-            <div className="bg-[#141414] border border-[#262626] rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-              <div className="bg-[#0A0A0A] p-2.5 rounded-xl border border-[#222]">
-                <span className="text-[11px] text-gray-400 block font-mono">إجمالي السعرات</span>
-                <span dir="ltr" className="text-base sm:text-lg font-black text-[#9CFF00] block">{Math.round(dayCalories)} kcal</span>
-                <span className="text-[10px] text-gray-500 block">من <bdi dir="ltr">{targetCal} kcal</bdi></span>
-              </div>
-
-              <div className="bg-[#0A0A0A] p-2.5 rounded-xl border border-[#222]">
-                <span className="text-[11px] text-gray-400 block font-mono">البروتين اليومي</span>
-                <span className="text-base sm:text-lg font-black text-white">{Math.round(dayProtein)}g</span>
-                <span className="text-[10px] text-blue-400 block">من {targetProt}g</span>
-              </div>
-
-              <div className="bg-[#0A0A0A] p-2.5 rounded-xl border border-[#222]">
-                <span className="text-[11px] text-gray-400 block font-mono">النشويات (Carbs)</span>
-                <span className="text-base sm:text-lg font-black text-white">{Math.round(dayCarbs)}g</span>
-                <span className="text-[10px] text-emerald-400 block">طاقة التمرين</span>
-              </div>
-
-              <div className="bg-[#0A0A0A] p-2.5 rounded-xl border border-[#222]">
-                <span className="text-[11px] text-gray-400 block font-mono">الدهون الصحّية</span>
-                <span className="text-base sm:text-lg font-black text-white">{Math.round(dayFats)}g</span>
-                <span className="text-[10px] text-amber-400 block">الهرمونات</span>
-              </div>
-            </div>
-
             {/* Meals List */}
-            <div className="space-y-4">
-              <h3 className="text-base font-black text-white flex items-center gap-2">
-                <Dumbbell className="w-4 h-4 text-[#9CFF00]" />
-                <span>وجبات يوم ({currentDay.dayNameAr}) — {currentMeals.length} وجبة</span>
-              </h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-black text-white">وجبات {currentDay.dayNameAr}</h3>
+                <span className="text-xs text-gray-500">{currentMeals.length} وجبات</span>
+              </div>
 
               {currentMeals.map((meal, mIdx) => (
                 <div 
                   key={meal.id || mIdx}
-                  className="bg-[#141414] border border-[#262626] hover:border-[#9CFF00]/40 rounded-3xl p-5 space-y-4 transition-all shadow-lg"
+                  className="bg-[#141414] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-4"
                 >
                   {/* Meal Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-[#9CFF00]/10 border border-[#9CFF00]/30 text-[#9CFF00] font-black text-xs flex items-center justify-center">
-                        #{mIdx + 1}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#9CFF00]/10 border border-[#9CFF00]/25 text-[#9CFF00] font-black text-xs flex items-center justify-center shrink-0">
+                        {mIdx + 1}
                       </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-white">{meal.titleAr}</h4>
+                      <div className="min-w-0">
+                        <h4 className="text-sm sm:text-base font-bold text-white truncate">{meal.titleAr.replace(/^\s*\d+\s*[.\-)]\s*/, '')}</h4>
                         {meal.timing && (
                           <span className="text-[11px] text-gray-400 flex items-center gap-1 font-mono mt-0.5">
                             <Clock className="w-3 h-3 text-[#9CFF00]" />
